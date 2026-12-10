@@ -128,10 +128,11 @@ class DailyTests(unittest.TestCase):
                 continue
             self.assertIn('class="to-toc" href="#p0"', body)
             self.assertIn('<h2 class="hl" tabindex="-1">', body)
+            self.assertRegex(body, r'^<div class="pg-reading"><div class="pg-in">.*</div></div><nav class="pg-foot"')
             self.assertEqual('class="article-prev"' in body, int(n)>1)
             self.assertEqual('class="article-next"' in body, int(n)<len(day["items"]))
         css = (ROOT / "tools/flip.css").read_text(encoding="utf-8").split("@media print")[0]
-        self.assertNotIn("position: sticky", css)
+        self.assertRegex(css, r"\.pg-reading\s*\{[^}]*overflow-y:auto")
         self.assertIn("env(safe-area-inset-bottom, 0px)", css)
         self.assertIn("min-height:44px", css)
         self.assertIn("viewport-fit=cover", (ROOT / "tools/flip.html").read_text(encoding="utf-8"))

@@ -82,8 +82,8 @@ def render(issues, weekly=()):
 
     def row(issue, label, latest=False, panel=None):
         mark = ' id="latest-issue"' if latest else ""
-        go = f' data-panel-link="{panel}" data-issue-date="{issue["date"]}"' if panel else ""
-        return (f'<a class="issue"{mark} href="{url(issue["html"])}"{go}>'
+        go = f' data-panel-link="{panel}"' if panel else ""
+        return (f'<a class="issue"{mark} href="{url(issue["html"])}" data-issue-date="{issue["date"]}"{go}>'
                 f'<time class="d" datetime="{issue["date"]}">{cn_date(issue["date"], False)}</time>'
                 f'<span class="w">{escape(label)}</span></a>')
 
@@ -107,7 +107,7 @@ def render(issues, weekly=()):
                 '</div></section>')
 
     daily = reader("daily", issues[0], "daily-archive", "往期日刊", "单独打开日刊")
-    rows = "".join(row(issue, weekday(issue["date"]), i == 0, "daily")
+    rows = "".join(row(issue, weekday(issue["date"]), i == 0, "daily" if i == 0 else None)
                    for i, issue in enumerate(issues))
     daily_archive = surface("daily-archive", masthead("往期日刊", f"{len(issues)} 期", suffix="-daily-archive"),
                             f'<nav class="issues" aria-label="各期日刊">{rows}</nav>', home_link)
@@ -120,7 +120,8 @@ def render(issues, weekly=()):
         modules = surface("research", masthead("研究目录", "", suffix="-research"),
                           f'<nav class="issues" aria-label="研究模块">{module}</nav>', home_link)
         weekly_reader = reader("weekly", weekly[0], "research-archive", "往期周报", "单独打开周报")
-        week_rows = "".join(row(issue, "研究周报", panel="weekly") for issue in weekly)
+        week_rows = "".join(row(issue, "研究周报", panel="weekly" if i == 0 else None)
+                            for i, issue in enumerate(weekly))
         weekly_archive = surface("research-archive",
                                  masthead(research.SUBTITLE, "往期", name=research.NAME, suffix="-research-archive"),
                                  f'<nav class="issues" aria-label="各期研究周报">{week_rows}</nav>',

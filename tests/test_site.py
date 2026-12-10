@@ -57,7 +57,10 @@ class SiteTests(unittest.TestCase):
         text = (self.root / "index.html").read_text(encoding="utf-8")
         links = Links(text).links
         latest = next(a for a in links if a.get("id") == "latest-issue")
+        older = next(a for a in links if a.get("class") == "issue" and a.get("data-issue-date") == "2098-12-31")
         self.assertEqual(unquote(latest["href"]), newest.relative_to(self.root).as_posix())
+        self.assertEqual(latest["data-panel-link"], "daily")
+        self.assertNotIn("data-panel-link", older)
         self.assertIn("2099-01-01", text)
         self.assertIn("2098-12-31", text)
         self.assertNotIn("今日", text)

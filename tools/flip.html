@@ -45,7 +45,7 @@
   }
   function go(i, focus = false, reset = true, save = true) {
     i = Math.max(0, Math.min(pages.length - 1, i));
-    if (reset) pages[i].scrollTop = 0;
+    if (reset) (pages[i].querySelector(".pg-reading") || pages[i]).scrollTop = 0;
     deck.scrollTo({left:i * deck.clientWidth, behavior:"instant"});
     activate(i);
     if (focus) {
@@ -57,15 +57,23 @@
   }
   var touch;
   if (embedded) {
-    deck.addEventListener("touchstart", function (e) {
+    var cover = pages[0];
+    function towardExit(p, threshold) {
+      var dx = p.clientX - touch[0], dy = p.clientY - touch[1];
+      return dx >= threshold && dx >= 1.35 * Math.abs(dy);
+    }
+    cover.addEventListener("touchstart", function (e) {
       var p = e.touches[0];
       touch = e.touches.length === 1 && cur() === 0 ? [p.clientX, p.clientY] : null;
     }, {passive:true});
-    deck.addEventListener("touchcancel", function () { touch = null; }, {passive:true});
-    deck.addEventListener("touchend", function (e) {
-      var p = e.changedTouches[0];
-      if (touch && cur() === 0 && e.changedTouches.length === 1 &&
-          p.clientX - touch[0] >= 44 && p.clientX - touch[0] >= 1.35 * Math.abs(p.clientY - touch[1])) send("reader:edge");
+    cover.addEventListener("touchmove", function (e) {
+      if (e.touches.length !== 1) { touch = null; return; }
+      // Reserve the outward swipe for the reader before the browser starts history navigation.
+      if (touch && e.cancelable && towardExit(e.touches[0], 8)) e.preventDefault();
+    }, {passive:false});
+    cover.addEventListener("touchcancel", function () { touch = null; }, {passive:true});
+    cover.addEventListener("touchend", function (e) {
+      if (touch && cur() === 0 && e.changedTouches.length === 1 && towardExit(e.changedTouches[0], 44)) send("reader:edge");
       touch = null;
     }, {passive:true});
     document.querySelectorAll('article a[href^="http"]').forEach(function (a) {

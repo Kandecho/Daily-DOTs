@@ -16,7 +16,7 @@ def render_light_page(item, number, navigation):
     sources = ''.join(render_blocks(s['blocks']) for s in item['sections'] if s['key'] == 'sources')
     sources = f'<div class="light-source">{sources}</div>' if sources else ''
     flower = base64.b64encode((ASSETS / 'light-botanical.png').read_bytes()).decode('ascii')
-    return (f'<section class="pg pg-light" id="p{number}"><div class="pg-in">'
+    return (f'<section class="pg pg-light" id="p{number}"><div class="pg-reading"><div class="pg-in">'
             '<div class="light-collage"><div class="light-back" aria-hidden="true"></div>'
             '<span class="light-tape" aria-hidden="true"></span>'
             f'<article class="light-letter" id="s-{item_key(item)}">'
@@ -24,5 +24,5 @@ def render_light_page(item, number, navigation):
             f'{word}{gloss}{divider}<h2 class="hl" tabindex="-1">{inline(item["title"])}</h2>'
             f'<div class="body"><div class="light-copy">{paragraphs}</div>{sources}</div>'
             f'<div class="light-category" lang="fr">{inline(light["category_fr"])}</div>'
-            f'</article></div>{navigation}'
-            '</div></section>')
+            f'</article></div></div></div>{navigation}'
+            '</section>')

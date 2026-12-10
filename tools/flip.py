@@ -60,13 +60,13 @@ def render_flip_day(geo, day, layout, nav, source_name, publication=None):
                if f else "")
         art = f'<div class="art ed">{render_map(geo, st["map"])}</div>' if "map" in st else ""
         pages.append(
-            f'<section class="pg{" pg-x" if x else ""}" id="{page_id(n)}"><div class="pg-in">'
+            f'<section class="pg{" pg-x" if x else ""}" id="{page_id(n)}"><div class="pg-reading"><div class="pg-in">'
             f'<article class="story{" s-explore" if x else ""}" id="{story_id(key)}">'
             f'<p class="kicker"><span class="no">{"探索位" if x else it["number"]}</span>'
             f'<span class="domain">{esc(it["domain"])}</span>{fol}</p>'
-            f'<h2 class="hl" tabindex="-1">{inline(it["title"])}</h2>{art}{render_body(it, issue=st["issue"])}</article>' +
+            f'<h2 class="hl" tabindex="-1">{inline(it["title"])}</h2>{art}{render_body(it, issue=st["issue"])}</article></div></div>' +
             article_navigation(n, len(items)) +
-            f'</div></section>')
+            f'</section>')
 
     fill = {
         "{{TITLE}}": esc(f"{name}｜{cn_date(day['date'])}"),

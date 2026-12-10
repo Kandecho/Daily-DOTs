@@ -4,6 +4,7 @@
   const root = document.documentElement;
   const panels = [...document.querySelectorAll("[data-panel]")];
   const byId = id => panels.find(p => p.id === id);
+  const archiveOf = id => id === "daily" ? "daily-archive" : "research-archive";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const homeSides = { "daily": 1, "research": -1 };
   const frames = {};
@@ -11,8 +12,8 @@
   function route(id, issue, page = 0) {
     const fallback = byId(id)?.querySelector("a[data-reader-src]");
     if (!fallback) return {id};
-    const choice = [...document.querySelectorAll("a[data-issue-date][data-panel-link]")]
-      .find(a => a.dataset.panelLink === id && a.dataset.issueDate === issue);
+    const choice = [...byId(archiveOf(id)).querySelectorAll("a[data-issue-date]")]
+      .find(a => a.dataset.issueDate === issue);
     return {id, issue:choice?.dataset.issueDate || fallback.dataset.issueDate,
             href:choice?.href || fallback.getAttribute("data-latest") || fallback.href, page};
   }
@@ -127,7 +128,7 @@
     const frame = frames[current];
     if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
     if (e.data === "reader:edge") go(current === "daily" ? "home" : "research");
-    if (e.data === "reader:archive") go(current === "daily" ? "daily-archive" : "research-archive");
+    if (e.data === "reader:archive") go(archiveOf(current));
 
   });
   for (const id of ["home", "research"]) {

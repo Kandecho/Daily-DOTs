@@ -40,11 +40,17 @@ body.flip { overflow: hidden; }
 .pg-x { background: var(--x-bg); color: var(--x-ink); }
 .pg-x .s-explore .body { display: block; }
 
-/* Keep the footer in flow so it never obscures sources or the last line. */
+/* Reading and navigation occupy separate rows on screen. */
+@media screen {
+  .pg:not(.pg-cover) { display:flex; flex-direction:column; overflow:hidden; }
+  .pg-reading { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior-y:contain; }
+}
 .pg-foot {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem;
-  margin:auto 0 0; padding:24px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+  flex:none; width:min(100%,620px); margin:0 auto;
+  padding:10px 22px calc(14px + env(safe-area-inset-bottom, 0px));
 }
+@media (max-width: 640px) { .pg-foot { padding-inline:16px; } }
 .pg-foot a {
   display:inline-flex; align-items:center; justify-content:center; min-height:44px;
   padding:.45rem .25rem; color:var(--ink); background:var(--card);

@@ -6,9 +6,10 @@ const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).
 const listeners={}, win={}, scroll={}, states=[];
 let focus=null;
 const target = key => ({focus: () => {focus=key;}});
+const reading = Array.from({length:7}, () => ({scrollTop:80}));
 const pages = Array.from({length:7}, (_,i) => ({
   scrollTop:80, inert:false, classList:{contains:()=>false},
-  querySelector: q => target(i===0 ? q : 'heading:'+i)
+  querySelector: q => q === '.pg-reading' ? (i ? reading[i] : null) : target(i===0 ? q : 'heading:'+i)
 }));
 const deck = {children:pages, clientWidth:390, scrollLeft:0,
   addEventListener(n,fn){scroll[n]=fn;}, scrollTo(o){this.scrollLeft=o.left;}
@@ -29,11 +30,13 @@ function click(href){
 }
 click('#p3');
 assert.equal(focus,'heading:3');
+assert.equal(reading[3].scrollTop,0);
 assert.equal(states.at(-1),'#p3');
 assert.equal(pages[0].inert,true);
 assert.equal(pages[3].inert,false);
 click('#p0');
 assert.match(focus,/#p3/);
+assert.equal(pages[0].scrollTop,0);
 assert.equal(states.at(-1),'#p0');
 deck.scrollLeft=1560;
 scroll.scrollend();

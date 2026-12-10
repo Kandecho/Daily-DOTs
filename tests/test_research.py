@@ -31,11 +31,13 @@ class ResearchTests(unittest.TestCase):
 
     def test_front_page_keeps_canonical_and_archive_links_without_js(self):
         text = site_builder.render([{"date": "2099-02-05", "html": "editions/2099-02-05/issue.html"}],
-                                   [{"date": "2099-02-05", "html": "research/2099-02-05/index.html"}])
+                                   [{"date": "2099-02-05", "html": "research/2099-02-05/index.html"},
+                                    {"date": "2099-01-29", "html": "research/2099-01-29/index.html"}])
         self.assertIn('id="daily-archive"', text)
         self.assertIn('id="research-archive"', text)
         self.assertIn('>Agent 记忆研究</', text)
         self.assertIn('href="research/2099-02-05/index.html"', text)
+        self.assertIn('href="research/2099-01-29/index.html" data-issue-date="2099-01-29">', text)
         self.assertIn('href="editions/2099-02-05/issue.html"', text)
         self.assertNotIn('字体试排', text)
         self.assertNotIn('<iframe src=', text, "最新一期不应阻塞首页加载")
