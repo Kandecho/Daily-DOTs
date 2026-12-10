@@ -88,8 +88,8 @@ def audit_html(raw, rendered, day):
     if any(link.startswith("#") and link[1:] not in parsed.ids for link in parsed.links):
         raise ValueError("目录链接指向不存在的页")
     local = [link for link in parsed.links if link and not link.startswith(("#", "http://", "https://"))]
-    if local != [core.HOME_HREF]:
-        raise ValueError(f"站内链接只允许一个回首页 {core.HOME_HREF}：{local}")
+    if local != [core.DAILY_ARCHIVE_HREF]:
+        raise ValueError(f"站内链接只允许返回往期日刊：{local}")
     # Independently compare every marked source paragraph/heading, so the bridge
     # cannot lose a block and still pass the renderer's own round-trip check.
     chunks = re.findall(r'<!-- story .*?-->\n(.*?)<!-- endstory -->', raw, re.S)
@@ -129,7 +129,7 @@ def main(argv=None):
     ap.add_argument("--out", type=Path)
     ap.add_argument("--build-dir", type=Path)
     ap.add_argument("--date", help="可选：断言原稿日期为 YYYY-MM-DD，不会替换原稿日期")
-    ap.add_argument("--font-dir", type=Path, help="可选：两份 Noto CJK TTC 所在目录")
+    ap.add_argument("--font-dir", type=Path, help="可选：排版字体所在目录")
     ap.add_argument("--overwrite", action="store_true", help="显式允许替换同一期已有且内容不同的 HTML")
     args = ap.parse_args(argv)
     try:

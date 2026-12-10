@@ -190,7 +190,7 @@ th { font-weight: 650; border-bottom: 1.5px solid var(--ink-2); }
 .s-explore .kicker .domain { color: var(--x-accent); }
 .s-explore .hl { font-size: clamp(24px, 3.2vw, 32px); color: var(--x-ink); }
 .s-explore .dek { color: var(--x-ink-2); }
-.s-explore strong { color: #fff; }
+.s-explore strong { color: inherit; }
 .s-explore .sec h4 { color: var(--x-accent); }
 .s-explore .key { border-left-color: var(--x-accent); }
 .s-explore .body li::marker { color: var(--x-accent); }

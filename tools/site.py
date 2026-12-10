@@ -67,45 +67,67 @@ def editions(root, html_root=None):
     return found
 
 
-HOME_CSS = """
-/* 首页：和目录页同一个报头，下面按日期列出各期 */
-.home-in {
-  max-width: 620px; margin: 0 auto; padding-block: 14px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.home .nameplate { margin-top: 18px; text-align: center; font-size: clamp(38px, 11vw, 56px); letter-spacing: .02em; padding-left: 0; }
-.home .dateline { justify-content: space-between; margin-top: 8px; padding: 5px 2px; font-size: 13px; }
-.home .issues { display: flex; flex-direction: column; margin-top: 6px; }
-.home .issue {
-  display: flex; align-items: baseline; gap: 12px; min-height: 54px; padding: 13px 2px;
-  border-bottom: 1px solid var(--rule); text-decoration: none;
-}
-.issue .d { font: 700 18px/1.4 var(--serif); font-variant-numeric: tabular-nums; }
-.issue .w { font-size: 13px; color: var(--muted); }
-.issue .tag {
-  margin-left: auto; padding: 4px 8px; border-radius: 3px;
-  background: var(--accent); color: var(--paper); font: 700 12px/1 var(--sans); letter-spacing: .08em;
-}
-.issue:hover .d { text-decoration: underline; text-underline-offset: 4px; }
-.issue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-"""
+def render(issues, weekly=()):
+    """Stable issue links, progressively enhanced into the three-face site."""
+    import research
 
-
-def render(issues):
-    """Use relative URLs so the same entry works locally and under a project URL."""
     def url(path):
         return escape(quote(path, safe="/"), quote=True)
 
     tools = Path(__file__).parent
-    css = "\n".join((tools / name).read_text(encoding="utf-8") for name in ("style.css", "masthead.css")) + HOME_CSS
-    def row(issue, latest):
-        mark = ' id="latest-issue"' if latest else ""
-        tag = '<span class="tag">最新</span>' if latest else ""
-        return (f'<a class="issue"{mark} href="{url(issue["html"])}">'
-                f'<time class="d" datetime="{issue["date"]}">{cn_date(issue["date"], False)}</time>'
-                f'<span class="w">{weekday(issue["date"])}</span>{tag}</a>')
+    css = "\n".join((tools / name).read_text(encoding="utf-8")
+                    for name in ("style.css", "masthead.css", "reading.css", "site_home.css"))
+    theme = (tools / "theme.js").read_text(encoding="utf-8")
+    navigation = (tools / "site_navigation.js").read_text(encoding="utf-8")
 
-    rows = "\n".join(row(issue, i == 0) for i, issue in enumerate(issues))
+    def row(issue, label, latest=False, panel=None):
+        mark = ' id="latest-issue"' if latest else ""
+        go = f' data-panel-link="{panel}"' if panel else ""
+        return (f'<a class="issue"{mark} href="{url(issue["html"])}" data-issue-date="{issue["date"]}"{go}>'
+                f'<time class="d" datetime="{issue["date"]}">{cn_date(issue["date"], False)}</time>'
+                f'<span class="w">{escape(label)}</span></a>')
+
+    def link(panel, href, label):
+        return f'<a data-panel-link="{panel}" href="{href}">{label}</a>'
+
+    def surface(id, mast, content, exits=""):
+        outlet = f'<nav class="face-exits" aria-label="返回导航">{exits}</nav>' if exits else ""
+        return f'<section id="{id}" data-panel><div class="face-in">{mast}{outlet}{content}</div></section>'
+
+    latest = url(issues[0]["html"])
+    home_link = link("home", "#home", "回到首页")
+    home_research = link("research", "#research", "← 研究目录") if weekly else ""
+    home = surface("home", masthead(SUBTITLE, ""),
+                   f'<nav class="cover-links" aria-label="两侧入口">{home_research}'
+                   f'{link("daily", latest, "当期日刊 →")}</nav>')
+    def reader(id, issue, archive_id, archive_label, label):
+        return (f'<section data-panel id="{id}"><div class="frame-fallback face-in">'
+                f'<nav class="face-exits" aria-label="返回导航">{link(archive_id, "#" + archive_id, archive_label)}</nav>'
+                f'<a data-reader-src data-issue-date="{issue["date"]}" href="{url(issue["html"])}">{label}</a>'
+                '</div></section>')
+
+    daily = reader("daily", issues[0], "daily-archive", "往期日刊", "单独打开日刊")
+    rows = "".join(row(issue, weekday(issue["date"]), i == 0, "daily" if i == 0 else None)
+                   for i, issue in enumerate(issues))
+    daily_archive = surface("daily-archive", masthead("往期日刊", f"{len(issues)} 期", suffix="-daily-archive"),
+                            f'<nav class="issues" aria-label="各期日刊">{rows}</nav>', home_link)
+    research_faces = ""
+    if weekly:
+        week = url(weekly[0]["html"])
+        module = (f'<a class="issue" data-panel-link="weekly" href="{week}">'
+                  f'<span class="d">{research.SUBTITLE}</span>'
+                  f'<time class="w" datetime="{weekly[0]["date"]}">{cn_date(weekly[0]["date"], False)}更新</time></a>')
+        modules = surface("research", masthead("研究目录", "", suffix="-research"),
+                          f'<nav class="issues" aria-label="研究模块">{module}</nav>', home_link)
+        weekly_reader = reader("weekly", weekly[0], "research-archive", "往期周报", "单独打开周报")
+        week_rows = "".join(row(issue, "研究周报", panel="weekly" if i == 0 else None)
+                            for i, issue in enumerate(weekly))
+        weekly_archive = surface("research-archive",
+                                 masthead(research.SUBTITLE, "往期", name=research.NAME, suffix="-research-archive"),
+                                 f'<nav class="issues" aria-label="各期研究周报">{week_rows}</nav>',
+                                 link("research", "#research", "回到研究目录"))
+        research_faces = modules + weekly_reader + weekly_archive
+
     return f'''<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -113,20 +135,12 @@ def render(issues):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{NAME} · {SUBTITLE}</title>
 <link rel="icon" href="data:,">
-<style>
-{css}
-</style>
-<script>
-{(tools / "theme.js").read_text(encoding="utf-8")}
-</script>
+<style>{css}</style>
+<script>{theme}</script>
 </head>
-<body class="home">
-<main class="home-in">
-{masthead(SUBTITLE, f"共 {len(issues)} 期")}
-<nav class="issues" aria-label="各期日报">
-{rows}
-</nav>
-</main>
+<body class="site-shell">
+<main id="site-deck">{home}{daily}{daily_archive}{research_faces}</main>
+<script>{navigation}</script>
 </body>
 </html>
 '''
@@ -135,16 +149,18 @@ def render(issues):
 def build_all(root, font_dir):
     """Only promote a complete site; internal reports never enter _site."""
     import daily
+    import research
     from fetch_fonts import verify_fonts
 
     fonts = font_directory(font_dir)
     verify_fonts(fonts)
     issues = drafts(root)
+    weekly = list(research.drafts(root))
     output = root / "_site"
     # _site is disposable, but never remove unexpected local data or follow links.
     for path in [output, *output.rglob("*")]:
         if path.is_symlink() or (path.is_file() and not re.fullmatch(
-                r"index\.html|editions/(\d{4}-\d{2}-\d{2})/全球晚间新闻_\1_翻页\.html",
+                r"index\.html|editions/(\d{4}-\d{2}-\d{2})/全球晚间新闻_\1_翻页\.html|research/\d{4}-\d{2}-\d{2}/index\.html",
                 path.relative_to(output).as_posix())):
             raise ValueError(f"_site 含非生成文件，拒绝替换：{path}")
     with tempfile.TemporaryDirectory(prefix=".site-", dir=root) as tmp:
@@ -158,7 +174,8 @@ def build_all(root, font_dir):
             if rc:
                 raise ValueError(f"{date} 构建或成品检查失败（退出码 {rc}），不更新 _site")
         checked = editions(root, staged)
-        text, _ = embed(render(checked), fonts)
+        research.build(weekly, staged, fonts)
+        text, _ = embed(render(checked, weekly), fonts)
         (staged / "index.html").write_text(text, encoding="utf-8", newline="\n")
         previous = work / "previous"
         if output.exists():
@@ -169,7 +186,7 @@ def build_all(root, font_dir):
             if previous.exists():
                 previous.rename(output)
             raise
-    print(f"站点已生成：{output}；共 {len(issues)} 期。未执行 Git 或网站发布。")
+    print(f"站点已生成：{output}；日刊 {len(issues)} 期，周报 {len(weekly)} 期。未执行 Git 或网站发布。")
     return 0
 
 
@@ -177,7 +194,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT, help="项目根目录，默认脚本所在项目")
     parser.add_argument("--build", action="store_true", help="从原稿完整构建到 _site，全部通过才替换")
-    parser.add_argument("--font-dir", type=Path, help="可选：两份 Noto CJK TTC 所在目录")
+    parser.add_argument("--font-dir", type=Path, help="可选：排版字体所在目录")
     args = parser.parse_args(argv)
     staged = None
     try:

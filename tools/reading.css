@@ -1,0 +1,72 @@
+/* One visual role per surface; the same palette is injected into both readers. */
+@media screen {
+  ::view-transition { pointer-events:none; }
+  :root {
+    --reading-paper:#f4f6f0; --reading-directory:#e7ede4;
+    --reading-strong:#2f3532; --reading-ink:#363a39; --reading-secondary:#434f45; --reading-muted:#566455;
+    --reading-rule:#9ab493; --reading-rule-quiet:#bccdb6;
+    --reading-accent:#2d5a27; --reading-accent-strong:#1e481c;
+    --reading-exploration:#315f50;
+  }
+  @media (prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]) {
+      --reading-paper:#252927; --reading-directory:#303a31;
+      --reading-strong:#cfd4b9; --reading-ink:#c5cebd; --reading-secondary:#b4c0b0; --reading-muted:#a8b2a7;
+      --reading-rule:#68886a; --reading-rule-quiet:#485f49;
+      --reading-accent:#a3c9a8; --reading-accent-strong:#c7e2ca;
+      --reading-exploration:#a7cfbf;
+    }
+  }
+  :root[data-theme="dark"] {
+    --reading-paper:#252927; --reading-directory:#303a31;
+    --reading-strong:#cfd4b9; --reading-ink:#c5cebd; --reading-secondary:#b4c0b0; --reading-muted:#a8b2a7;
+    --reading-rule:#68886a; --reading-rule-quiet:#485f49;
+    --reading-accent:#a3c9a8; --reading-accent-strong:#c7e2ca;
+    --reading-exploration:#a7cfbf;
+  }
+  :root, :root:not([data-theme="light"]), :root[data-theme] {
+    --paper:var(--reading-paper); --card:var(--reading-directory);
+    --ink:var(--reading-ink); --ink-2:var(--reading-secondary);
+    --muted:var(--reading-muted); --rule:var(--reading-rule);
+    --rule-soft:var(--reading-rule-quiet); --accent:var(--reading-accent);
+    --accent-2:var(--reading-accent-strong);
+    --x-bg:var(--reading-paper); --x-ink:var(--reading-ink);
+    --x-accent:var(--reading-exploration); --x-rule:var(--reading-rule);
+  }
+  .pg-cover { background:var(--reading-directory); }
+  .flip .story .body strong { color:var(--reading-strong); }
+  .flip .story .body :is(a,.q,.dt) strong { color:inherit; }
+  .flip .story .body strong a { color:var(--ink); text-decoration:underline; }
+  .flip .story .body strong .dt:not(.fut) { color:var(--ink); }
+}
+
+@media screen {
+  :root, :root:not([data-theme="light"]), :root[data-theme] {
+    --run-c:#994d19;
+  }
+  @media (prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]) { --run-c:#fff1a8; }
+  }
+  :root[data-theme="dark"] { --run-c:#fff1a8; }
+  :root .ov-x .ov-t .domain { color:var(--reading-exploration); }
+  :root .ov-x .no { color:var(--reading-directory); background:var(--reading-exploration); }
+
+}
+
+/* Typography applies only to reading paragraphs; metadata uses the original fonts. */
+.story .body p:not(.key):not([lang]) { font-family:"Daily Reading",var(--sans); }
+.story .body p :is([lang|="ja"],[lang|="ko"]) { font-family:var(--sans); }
+.mast .nameplate { font-family:Georgia,"Times New Roman",serif; }
+.pg-cover .nameplate { overflow-wrap:anywhere; }
+.pg-cover .nameplate-wide { font-size:clamp(32px,9vw,56px); }
+
+/* Publication exits: same position directly after each masthead. */
+.face-exits { display:flex; align-items:center; gap:.75rem; }
+.face-exits a {
+  display:inline-flex; align-items:center; min-height:44px; color:var(--accent);
+  font:600 14px/1.3 var(--sans); text-underline-offset:.22em;
+}
+.face-exits a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media screen {
+ .pg-x { --x-ink-2:var(--reading-secondary); --x-fut:var(--reading-accent-strong); }
+}

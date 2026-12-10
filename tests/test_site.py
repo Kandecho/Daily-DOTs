@@ -57,14 +57,19 @@ class SiteTests(unittest.TestCase):
         text = (self.root / "index.html").read_text(encoding="utf-8")
         links = Links(text).links
         latest = next(a for a in links if a.get("id") == "latest-issue")
+        older = next(a for a in links if a.get("class") == "issue" and a.get("data-issue-date") == "2098-12-31")
         self.assertEqual(unquote(latest["href"]), newest.relative_to(self.root).as_posix())
+        self.assertEqual(latest["data-panel-link"], "daily")
+        self.assertNotIn("data-panel-link", older)
         self.assertIn("2099-01-01", text)
         self.assertIn("2098-12-31", text)
         self.assertNotIn("今日", text)
-        self.assertIn('<div class="mast"><h1 class="nameplate">Daily DOTs</h1>', text)
+        self.assertIn('<div class="mast"><h1 class="nameplate" tabindex="-1">Daily DOTs</h1>', text)
         self.assertIn('<button class="runner" id="theme"', text)
-        self.assertEqual(len(links), 2, "只链接两期日报，不链接原稿")
+        self.assertEqual(len({a["href"] for a in links if a.get("class") == "issue"}), 2, "各期目录只链接两期日报")
         for link in links:
+            if link["href"].startswith("#"):
+                continue
             url = urlsplit(urljoin("https://example.invalid/Daily-DOTs/", link["href"]))
             self.assertEqual(url.netloc, "example.invalid")
             self.assertTrue(url.path.startswith("/Daily-DOTs/"), url.path)

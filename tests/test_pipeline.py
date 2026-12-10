@@ -74,7 +74,7 @@ class PipelineTests(unittest.TestCase):
             draft = test_draft(self.work / date / "TEST.md", date=date)
             out = draft.with_suffix(".html")
             self.assert_success(self.run_daily(draft, "--out", out))
-            self.assertNotRegex(out.read_text(encoding="utf-8"), r'href="(?!\.\./\.\./index\.html")(?:\.\./|209[89]-)')
+            self.assertNotRegex(out.read_text(encoding="utf-8"), r'href="(?!\.\./\.\./index\.html(?:#daily-archive)?")(?:\.\./|209[89]-)')
 
     def test_missing_metadata_title_reports_clean_error(self):
         draft = test_draft(self.work / "TEST.md", mutate=lambda m: m.pop("title"))
@@ -177,10 +177,12 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(html.count('<figure class="fig fig-map">'), 1)
         self.assertIn('aria-label="定位图：刚果（金）、肯尼亚、尼日利亚"', html)
         self.assertNotIn('class="pt"', html)
-        self.assertEqual(html.count("data:font/woff;base64,"), 2)
+        self.assertEqual(html.count("data:font/woff;base64,"), 3)
         receipt = json.loads((self.work / "internal/verification.json").read_text(encoding="utf-8"))
         self.assertEqual(receipt["source_links"], 1)
-        self.assertEqual([f["missing_visible_chars"] for f in receipt["fonts"]], [0, 0])
+        self.assertEqual([f["missing_visible_chars"] for f in receipt["fonts"]], [0, 0, 0])
+        self.assertEqual(receipt["fonts"][-1]["family"], "Daily Reading")
+        self.assertIn('font-family:"Daily Reading"', html)
 
     def test_output_cannot_overlap_internal_render_files(self):
         draft = test_draft(self.work / "TEST.md")

@@ -97,8 +97,8 @@ class LightPageTests(unittest.TestCase):
         html=flip.render_flip_day(geo,day,layout,{'standalone':True},'TEST')
         one,info=embed(html, ROOT/'tools/fonts'); two,_=embed(html, ROOT/'tools/fonts')
         self.assertEqual(one,two)
-        self.assertEqual(len(info),4)
-        self.assertEqual(one.count('data:font/woff;base64,'),4)
+        self.assertEqual(len(info),5)
+        self.assertEqual(one.count('data:font/woff;base64,'),5)
         self.assertIn('Copyright (c) 2026 BaxterL',one)
         daily.audit_html(raw,one,day)
 

@@ -35,9 +35,9 @@ class PublicationTests(unittest.TestCase):
         files = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
         self.assertEqual(files, {"index.html", "editions/2098-12-31/全球晚间新闻_2098-12-31_翻页.html"})
         html = (out / "editions/2098-12-31/全球晚间新闻_2098-12-31_翻页.html").read_text(encoding="utf-8")
-        self.assertIn('href="../../index.html"', html)
+        self.assertIn('href="../../index.html#daily-archive"', html)
         self.assertIn("https://example.invalid/test/1", html)
-        self.assertEqual(html.count("data:font/woff;base64,"), 2)
+        self.assertEqual(html.count("data:font/woff;base64,"), 3)
         self.assertEqual(draft.read_bytes(), before)
         self.assertEqual(list((self.root / "editions").rglob("*.html")), [])
         self.assertFalse((self.root / "index.html").exists())

@@ -10,12 +10,14 @@
 
 - 不抓新闻，不做事实核查，不改正文；排版只由程序和共用模板决定。
 - 数字和日期的强调、地图、正文回读核对都由程序计算，见 [排版约定](docs/排版约定.md)。
+- 站点从首页进入当期日刊或研究目录；两者都有往期入口。单期直链与离线阅读保留。
 - 静态站点，没有后端、账号、统计或跟踪。
 
 ## 目录
 
 ```text
-editions/YYYY-MM-DD/   Git 只存原稿_YYYY-MM-DD.md；本地可保留单期 HTML
+editions/YYYY-MM-DD/   日刊只入库原稿_YYYY-MM-DD.md；本地可留单期 HTML
+research/YYYY-MM-DD.json   已确认公开的研究周报原稿
 _site/                 全部期次 HTML 和首页，只用于检查和发布，不入 Git
 tools/                 生成程序、模板、样式、地图底图（daily.py 是入口）
 tests/                 测试（Python，另有一个 Node 脚本）

@@ -43,7 +43,7 @@ class DailyTests(unittest.TestCase):
             html = (Path(tmp) / "试读.html").read_text(encoding="utf-8")
             self.assertIn("刚果（金）、肯尼亚、尼日利亚", html)
             self.assertIn("着色为报道涉及国家，不代表疫情分布范围。", html)
-            self.assertEqual(html.count("data:font/woff;base64,"), 2)
+            self.assertEqual(html.count("data:font/woff;base64,"), 3)
             self.assertIn("SIL OPEN FONT LICENSE Version 1.1", html)
             self.assertEqual(len(list(Path(tmp).glob("*.html"))), 1)
 
@@ -75,8 +75,8 @@ class DailyTests(unittest.TestCase):
         self.assertFalse(any(tag in ("script", "link", "img") and
                              any(str(a.get(k, "")).startswith("http") for k in ("src", "href")) for tag, a in tags))
         self.assertEqual([a["href"] for tag, a in tags if tag == "a" and not a.get("href", "").startswith(("#", "http"))],
-                         [core.HOME_HREF])
-        self.assertIn('<h1 class="nameplate">Daily DOTs</h1>', html)
+                         [core.DAILY_ARCHIVE_HREF])
+        self.assertIn('<h1 class="nameplate" tabindex="-1">Daily DOTs</h1>', html)
         self.assertIn("<title>Daily DOTs｜2026年10月27日</title>", html)
         self.assertNotIn("原期重制", html)
         wmo = re.search(r'<article class="story" id="s-4">(.*?)</article>', html, re.S)[1]
@@ -122,22 +122,25 @@ class DailyTests(unittest.TestCase):
         pages = re.findall(r'<section class="pg[^"]*" id="p(\d+)">(.*?)(?=<section class="pg[ "]|</main>)', html, re.S)
         self.assertEqual(len(pages), len(day["items"]) + 1)
         for n, body in pages:
-            foot = re.findall(r'<p class="pg-foot"><a class="(to-home|to-toc)" href="([^"]+)">', body)
-            want = ("to-home", core.HOME_HREF) if n == "0" else ("to-toc", "#p0")
-            self.assertEqual(foot, [want], f"p{n}")
+            if n == "0":
+                self.assertIn(f'class="to-archive" href="{core.DAILY_ARCHIVE_HREF}"', body)
+                self.assertLess(body.index('class="face-exits"'), body.index('class="ov"'))
+                continue
+            self.assertIn('class="to-toc" href="#p0"', body)
+            self.assertIn('<h2 class="hl" tabindex="-1">', body)
+            self.assertRegex(body, r'^<div class="pg-reading"><div class="pg-in">.*</div></div><nav class="pg-foot"')
+            self.assertEqual('class="article-prev"' in body, int(n)>1)
+            self.assertEqual('class="article-next"' in body, int(n)<len(day["items"]))
         css = (ROOT / "tools/flip.css").read_text(encoding="utf-8").split("@media print")[0]
-        foot_rule = re.search(r"\.pg-foot\s*\{([^}]+)\}", css)[1]
-        for declaration in ("position: sticky", "bottom: 0", "margin: auto 0 0", "env(safe-area-inset-bottom, 0px)"):
-            self.assertIn(declaration, foot_rule)
-        button_rule = re.search(r"\.to-toc, \.to-home\s*\{([^}]+)\}", css)[1]
-        for declaration in ("display: inline-flex", "min-height: 44px", "min-width: 44px"):
-            self.assertIn(declaration, button_rule)
+        self.assertRegex(css, r"\.pg-reading\s*\{[^}]*overflow-y:auto")
+        self.assertIn("env(safe-area-inset-bottom, 0px)", css)
+        self.assertIn("min-height:44px", css)
         self.assertIn("viewport-fit=cover", (ROOT / "tools/flip.html").read_text(encoding="utf-8"))
 
     def test_masthead_switch_is_shared_and_degrades(self):
         html, _ = self.render_sample()
         cover = re.search(r'<section class="pg pg-cover".*?</section>', html, re.S)[0]
-        self.assertIn('<div class="mast"><h1 class="nameplate">Daily DOTs</h1><div class="dateline">', cover)
+        self.assertIn('<div class="mast"><h1 class="nameplate" tabindex="-1">Daily DOTs</h1><div class="dateline">', cover)
         self.assertEqual(html.count('<button class="runner" id="theme" type="button"'), 1)
         self.assertNotIn('class="mast-nav"', cover)
         css = (ROOT / "tools/masthead.css").read_text(encoding="utf-8")
