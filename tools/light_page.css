@@ -34,8 +34,6 @@
 .light-source{border-top:1px solid var(--light-edge);padding-top:14px;font:11px/1.7 var(--sans);color:var(--light-muted)}
 .light-source p{margin:0}.light-source a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .light-category{font:italic 20px/1.9 "Daily Latin","Daily WenKai",serif;text-align:right;color:var(--light-muted);margin:15px 0 0}
-.pg-light .to-toc{background:var(--card);color:var(--light-muted);border-color:var(--light-edge);font:13px/24px var(--sans);letter-spacing:normal;box-shadow:none}
-
 .light-source a:focus-visible{outline:2px solid var(--light-muted);outline-offset:5px}
 @media(min-width:640px){.pg-light .pg-in{padding:35px 42px 0}.light-letter{padding:90px 38px 24px}.light-word{font-size:54px}.light-copy{font-size:17px}}
 @media(max-width:350px){.pg-light .pg-in{padding:35px 12px 0}.light-letter{padding:78px 17px 17px}.light-word{font-size:36px}.pg-light .hl{font-size:22px}.light-botanical{width:80px}}

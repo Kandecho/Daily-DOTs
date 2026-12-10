@@ -12,7 +12,7 @@ from font_subset import embed
 
 NAME = "Research Weekly"
 SUBTITLE = "Agent 记忆研究"
-ARCHIVE = "../../index.html#research-archive"
+ARCHIVE = core.HOME_HREF + "#research-archive"
 
 
 def fields(obj, allowed, required):
@@ -73,8 +73,9 @@ def parse(source):
 def render(source):
     day = parse(source)
     layout = {"stories": {str(it["number"]): {"issue": day["date"]} for it in day["items"]}}
-    out = flip.render_flip_day(None, day, layout, {"standalone": True}, "",
-                               (NAME, SUBTITLE + " · " + page.esc(day["period"]), ARCHIVE, "往期周报"))
+    nav = {"standalone": True, "edge_href": core.HOME_HREF + "#research"}
+    out = flip.render_flip_day(None, day, layout, nav, "",
+                               (NAME, SUBTITLE + " · " + page.esc(day["period"]), ARCHIVE, "回到往期目录"))
     errors = page.verify(day, out)
     if errors:
         raise ValueError("\n".join(errors))

@@ -10,6 +10,9 @@
 .site-shell .cover-links a,.site-shell .face-exits a {
   display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-underline-offset:.22em;
 }
+.site-shell .archive-up { display:flex; justify-content:center; }
+.site-enhanced :is(#daily-archive,#research-archive) { scroll-padding-block-end:var(--return-clearance); }
+.site-enhanced :is(#daily-archive,#research-archive) .face-in { padding-bottom:var(--return-clearance); }
 
 .site-shell .issues { display:flex; flex-direction:column; margin:6px 0 1.4rem; }
 .site-shell .issue {

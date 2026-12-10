@@ -1,5 +1,6 @@
 """Test public research rendering without importing private inputs."""
 import importlib.util
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -24,8 +25,9 @@ class ResearchTests(unittest.TestCase):
         out = research.render(issue())
         self.assertIn('>Research Weekly</h1>', out)
         self.assertIn('<span>Agent 记忆研究 · 2099-02-01—05</span>', out)
-        self.assertIn('href="#p0">回到目录</a>', out)
-        self.assertIn('href="../../index.html#research-archive"', out)
+        self.assertIn('href="#p0">回到本期目录</a>', out)
+        self.assertIn('href="../../index.html#research-archive">回到往期目录</a>', out)
+        self.assertIn('data-edge-href="../../index.html#research"', out)
         self.assertIn('href="https://example.org/report"', out)
         self.assertIn('TEST 研究正文。', out)
 
@@ -39,6 +41,11 @@ class ResearchTests(unittest.TestCase):
         self.assertIn('href="research/2099-02-05/index.html"', text)
         self.assertIn('href="research/2099-01-29/index.html" data-issue-date="2099-01-29">', text)
         self.assertIn('href="editions/2099-02-05/issue.html"', text)
+        module = re.search(r'<section id="research" data-panel>.*?</section>', text, re.S)[0]
+        archive = re.search(r'<section id="research-archive" data-panel>.*?</section>', text, re.S)[0]
+        self.assertNotIn('回到首页', module)
+        self.assertIn('class="archive-up"', archive)
+        self.assertIn('href="#research">回到研究目录</a>', archive)
         self.assertNotIn('字体试排', text)
         self.assertNotIn('<iframe src=', text, "最新一期不应阻塞首页加载")
 
