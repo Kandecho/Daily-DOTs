@@ -3,6 +3,7 @@ import base64
 from html import escape
 from html.parser import HTMLParser
 import io
+import re
 from pathlib import Path
 
 from fontTools import subset
@@ -90,27 +91,78 @@ def embed(html, font_dir=None):
         rules.append(f'@font-face{{font-family:"{family}";font-style:normal;font-weight:{weight};font-display:swap;src:url(data:font/woff;base64,{encoded}) format("woff")}}')
         info.append({"source": original, "weight": weight, "format": "woff", "bytes": len(payload),
                      "glyphs": len(emitted.getGlyphOrder()), "missing_visible_chars": 0, "license": "SIL OFL 1.1"})
+    prose = VisibleText("<body>" + "".join(re.findall(
+        r'<p>(.*?)</p>', "".join(re.findall(r'<section class="sec sec-[^"]+">.*?</section>', html, re.S)), re.S))
+        + "</body>").text
+    if prose:
+        ranges = ((0x3000, 0x303f), (0x3400, 0x4dbf), (0x4e00, 0x9fff),
+                  (0xf900, 0xfaff), (0xff01, 0xff60), (0x20000, 0x2fa1f))
+        wanted = {ord(c) for c in prose if any(lo <= ord(c) <= hi for lo, hi in ranges)}
+        if wanted:
+            filename = "LXGWWenKai-Regular.ttf"
+            rule, receipt = extra_font(filename, "Daily Reading", "normal", wanted, font_dir, fallback=True)
+            if rule:
+                rules.append(rule)
+                info.append(receipt)
     if 'class="pg pg-light"' in html:
         extra_rules, extra_info = light_fonts(html, font_dir)
         rules.extend(extra_rules)
         info.extend(extra_info)
     rules.append(':root{--serif:"Daily Serif SC","Noto Serif SC","Source Han Serif SC","Songti SC",serif;--sans:"Daily Sans SC","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}')
     license_text = LICENSE.read_text(encoding="utf-8")
+    if any(f["source"] == "LXGWWenKai-Regular.ttf" for f in info):
+        license_text += "\n\n" + (LICENSE.parent / "OFL-WenKai.txt").read_text(encoding="utf-8")
     if 'class="pg pg-light"' in html:
-        license_text += "\n\n" + "\n\n".join(
-            (LICENSE.parent / name).read_text(encoding="utf-8")
-            for name in ("OFL-WenKai.txt", "LICENSE-Liberation.txt"))
+        license_text += "\n\n" + (LICENSE.parent / "LICENSE-Liberation.txt").read_text(encoding="utf-8")
         license_text += "\n\n" + (Path(__file__).with_name("assets") / "LICENSE-Maison.txt").read_text(encoding="utf-8")
     return (html.replace("</style>", "\n" + "\n".join(rules) + "\n</style>", 1)
             .replace("</head>", '<template id="font-license"><pre>' + escape(license_text) + '</pre></template>\n</head>', 1)), info
 
 
+def extra_font(filename, family, style, wanted, font_dir, *, fallback=False, optional=False):
+    from fetch_fonts import FONTS, verify
+
+    path = font_dir / filename
+    verify(path, FONTS[filename][1])
+    font = TTFont(path, recalcTimestamp=False)
+    if font["OS/2"].fsType:
+        raise ValueError("字体嵌入权限需复核：" + filename)
+    available = set(font.getBestCmap())
+    missing = wanted - available
+    if missing and not (fallback or optional):
+        raise ValueError(f"字体缺字：{filename} {sorted(missing)}")
+    wanted = wanted & available
+    if not wanted and not optional:
+        return None, None
+    options = subset.Options()
+    options.recalc_timestamp = False
+    options.name_IDs = ["*"]
+    options.name_legacy = True
+    sub = subset.Subsetter(options=options)
+    sub.populate(unicodes=wanted)
+    sub.subset(font)
+    psname = family.replace(" ", "") + "-" + style.title()
+    names = {1: family, 2: style.title(), 3: psname, 4: family, 6: psname, 16: family, 17: style.title()}
+    for record in font["name"].names:
+        if record.nameID in names:
+            record.string = names[record.nameID].encode(record.getEncoding())
+    font.flavor = "woff"
+    buf = io.BytesIO()
+    font.save(buf)
+    payload = buf.getvalue()
+    emitted = TTFont(io.BytesIO(payload))
+    if wanted - set(emitted.getBestCmap()):
+        raise ValueError("字体子集遗漏文字")
+    encoded = base64.b64encode(payload).decode("ascii")
+    rule = f'@font-face{{font-family:"{family}";font-style:{style};font-weight:400;font-display:swap;src:url(data:font/woff;base64,{encoded}) format("woff")}}'
+    return rule, {"source": filename, "family": family, "weight": 400, "format": "woff", "bytes": len(payload),
+                  "glyphs": len(emitted.getGlyphOrder()), "missing_visible_chars": 0, "license": "SIL OFL 1.1",
+                  **({"fallback_chars": len(missing)} if fallback else {})}
+
+
 def light_fonts(html, font_dir):
     """Subset the two fixed paper-page fonts only when this issue contains that page."""
-    import re
-    from fetch_fonts import FONTS, verify
     fragment = re.search(r'<article class="light-letter".*?</article>', html, re.S)[0]
-    # Body/title use WenKai; only optional word and the French category use Latin.
     latin = re.findall(r'<div class="light-(?:word|category)"[^>]*>(.*?)</div>', fragment, re.S)
     latin_text = VisibleText("<body>" + "".join(latin) + "</body>").text
     cjk_text = VisibleText("<body>" + fragment + "</body>").text
@@ -118,36 +170,8 @@ def light_fonts(html, font_dir):
              ("LiberationSerif-Italic.ttf", "Daily Latin", "italic", latin_text)]
     rules, info = [], []
     for filename, family, style, text in specs:
-        path = font_dir / filename
-        verify(path, FONTS[filename][1])
-        font = TTFont(path, recalcTimestamp=False)
-        if font['OS/2'].fsType:
-            raise ValueError("字体嵌入权限需复核：" + filename)
         wanted = {ord(c) for c in text if not c.isspace()}
-        if family == 'Daily Latin':
-            # Non-Latin wordheads fall back to the already-checked WenKai subset.
-            wanted &= set(font.getBestCmap())
-            text = ''.join(c for c in text if ord(c) in wanted or c.isspace())
-        missing = wanted - set(font.getBestCmap())
-        if missing:
-            raise ValueError(f"字体缺字：{filename} {sorted(missing)}")
-        options = subset.Options()
-        options.recalc_timestamp = False
-        options.name_IDs = ['*']
-        options.name_legacy = True
-        sub = subset.Subsetter(options=options); sub.populate(text=text); sub.subset(font)
-        psname = family.replace(' ', '') + '-' + style.title()
-        names = {1: family, 2: style.title(), 3: psname, 4: family, 6: psname, 16: family, 17: style.title()}
-        for record in font['name'].names:
-            if record.nameID in names:
-                record.string = names[record.nameID].encode(record.getEncoding())
-        font.flavor = 'woff'
-        buf = io.BytesIO(); font.save(buf); payload = buf.getvalue()
-        emitted = TTFont(io.BytesIO(payload))
-        if wanted - set(emitted.getBestCmap()):
-            raise ValueError("趣闻页字体子集遗漏文字")
-        encoded = base64.b64encode(payload).decode('ascii')
-        rules.append(f'@font-face{{font-family:"{family}";font-style:{style};font-weight:400;font-display:swap;src:url(data:font/woff;base64,{encoded}) format("woff")}}')
-        info.append({'source': filename, 'weight': 400, 'format': 'woff', 'bytes': len(payload),
-                     'glyphs': len(emitted.getGlyphOrder()), 'missing_visible_chars': 0, 'license': 'SIL OFL 1.1'})
+        rule, receipt = extra_font(filename, family, style, wanted, font_dir, optional=family == "Daily Latin")
+        rules.append(rule)
+        info.append(receipt)
     return rules, info

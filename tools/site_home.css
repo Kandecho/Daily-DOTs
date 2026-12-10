@@ -1,0 +1,30 @@
+.site-shell { background:var(--reading-directory); }
+.site-shell [hidden] { display:none!important; }
+.site-shell .face-in {
+  width:min(100%,620px); min-height:100%; margin:auto; display:flex; flex-direction:column;
+  padding:14px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+.site-shell .nameplate { margin-top:18px; font-size:clamp(32px,9vw,56px); line-height:1.16; letter-spacing:.02em; padding:0; }
+.site-shell .dateline { justify-content:space-between; margin-top:8px; padding:5px 2px; font-size:13px; }
+.site-shell .cover-links,.site-shell .face-exits { display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem 1rem; }
+.site-shell .cover-links a,.site-shell .face-exits a {
+  display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-underline-offset:.22em;
+}
+.site-shell .face-exits { margin-top:auto; }
+.site-shell .issues { display:flex; flex-direction:column; margin:6px 0 1.4rem; }
+.site-shell .issue {
+  display:flex; align-items:baseline; gap:12px; min-height:54px; padding:13px 2px;
+  border-bottom:1px solid var(--rule); text-decoration:none;
+}
+.site-shell .d { font:700 18px/1.4 var(--serif); font-variant-numeric:tabular-nums; }
+.site-shell .w { font-size:13px; color:var(--ink-2); }
+.site-shell .issue:hover .d { text-decoration:underline; text-underline-offset:.22em; }
+.site-shell :is(a,.runner):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.site-enhanced, .site-enhanced .site-shell { height:100%; height:100dvh; overflow:hidden; }
+.site-enhanced #site-deck { height:100%; position:relative; overflow:hidden; }
+.site-enhanced [data-panel] { background:var(--reading-directory); position:absolute; inset:0; overflow:auto; overscroll-behavior-x:contain; touch-action:pan-y; }
+.site-enhanced #home { display:grid; place-items:center; background:var(--reading-paper); }
+#home .face-in { width:min(88vw,25rem); min-height:auto; }
+#home .cover-links { justify-content:space-between; margin-top:1.45rem; }
+.site-enhanced [data-panel] iframe { display:block; border:0; width:100%; height:100%; }
+.site-enhanced [data-reader-src]:not([hidden]) { position:absolute; left:0; right:0; bottom:1rem; text-align:center; }

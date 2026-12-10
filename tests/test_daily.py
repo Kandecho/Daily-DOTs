@@ -43,7 +43,7 @@ class DailyTests(unittest.TestCase):
             html = (Path(tmp) / "试读.html").read_text(encoding="utf-8")
             self.assertIn("刚果（金）、肯尼亚、尼日利亚", html)
             self.assertIn("着色为报道涉及国家，不代表疫情分布范围。", html)
-            self.assertEqual(html.count("data:font/woff;base64,"), 2)
+            self.assertEqual(html.count("data:font/woff;base64,"), 3)
             self.assertIn("SIL OPEN FONT LICENSE Version 1.1", html)
             self.assertEqual(len(list(Path(tmp).glob("*.html"))), 1)
 
@@ -75,7 +75,7 @@ class DailyTests(unittest.TestCase):
         self.assertFalse(any(tag in ("script", "link", "img") and
                              any(str(a.get(k, "")).startswith("http") for k in ("src", "href")) for tag, a in tags))
         self.assertEqual([a["href"] for tag, a in tags if tag == "a" and not a.get("href", "").startswith(("#", "http"))],
-                         [core.HOME_HREF])
+                         [core.HOME_HREF, core.DAILY_ARCHIVE_HREF])
         self.assertIn('<h1 class="nameplate">Daily DOTs</h1>', html)
         self.assertIn("<title>Daily DOTs｜2026年10月27日</title>", html)
         self.assertNotIn("原期重制", html)

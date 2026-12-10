@@ -3,7 +3,7 @@
 与报纸版共用解析、核对、地图和数字上色；版面单里只用到地图和接续。
 """
 
-from core import HOME_HREF, NAME, SUBTITLE, cn_date, item_key, weekday
+from core import DAILY_ARCHIVE_HREF, HOME_HREF, NAME, SUBTITLE, cn_date, item_key, weekday
 from page import esc, fill_template, inline, render_body, render_map, story_id
 
 
@@ -11,7 +11,7 @@ def page_id(n):
     return f"p{n}"
 
 
-def render_flip_day(geo, day, layout, nav, source_name):
+def render_flip_day(geo, day, layout, nav, source_name, publication=None):
     items = day["items"]
     S = layout["stories"]
 
@@ -32,11 +32,17 @@ def render_flip_day(geo, day, layout, nav, source_name):
     # 单期成品没有前后日导航；旧的多日构建仍保留。
     mast_nav = "" if nav.get("standalone") else f'<nav class="mast-nav">{prev_a}<span class="mid"></span>{next_a}</nav>'
     dateline = f'{SUBTITLE} · {cn_date(day["date"])} {weekday(day["date"])}'
+    name = NAME
+    exit_label = "回到首页"
+    if publication:
+        name, dateline, home, exit_label = publication
+    archive = "" if publication or not nav.get("standalone") else (
+        f'<a class="to-archive" href="{DAILY_ARCHIVE_HREF}">往期日刊</a>')
     cover = (
         f'<section class="pg pg-cover" id="{page_id(0)}"><div class="pg-in">'
-        f'{mast_nav}{masthead(dateline, count)}'
+        f'{mast_nav}{masthead(dateline, count, name=name)}'
         f'<nav class="ov" aria-label="目录">{"".join(rows)}</nav>'
-        f'<p class="pg-foot"><a class="to-home" href="{home}">回到首页</a></p>'
+        f'<p class="pg-foot"><a class="to-home" href="{home}">{exit_label}</a>{archive}</p>'
         f'</div></section>')
 
     # 第 1…N 页：一条一页
@@ -63,10 +69,10 @@ def render_flip_day(geo, day, layout, nav, source_name):
             f'</div></section>')
 
     fill = {
-        "{{TITLE}}": esc(f"{NAME}｜{cn_date(day['date'])}"),
+        "{{TITLE}}": esc(f"{name}｜{cn_date(day['date'])}"),
         "{{PAGES}}": "\n".join(pages),
     }
-    styles = ["masthead.css", "flip.css"]
+    styles = ["masthead.css", "flip.css", "reading.css"]
     has_light = any(it["kind"] == "light" for it in items)
     if has_light:
         styles.append("light_page.css")
@@ -79,10 +85,11 @@ def render_flip_day(geo, day, layout, nav, source_name):
     return result
 
 
-def masthead(left, right):
+def masthead(left, right, *, name=NAME, suffix=""):
     """首页和目录页共用的报头：刊名、日期线，和坐在双线上的日月。样式在 masthead.css，切换在 theme.js。"""
-    return (f'<div class="mast"><h1 class="nameplate">{NAME}</h1>'
-            f'<div class="dateline"><span>{left}</span><span>{right}</span>{RUNNER}</div></div>')
+    name_class = "nameplate" if name == NAME else "nameplate nameplate-wide"
+    return (f'<div class="mast"><h1 class="{name_class}">{esc(name)}</h1>'
+            f'<div class="dateline"><span>{left}</span><span>{right}</span>{runner(suffix)}</div></div>')
 
 
 # 一枚圆点：白天带一圈光芒；入夜时影子从右边移进来，把它遮成月牙。
@@ -98,3 +105,7 @@ def follow_page(f, nav):
     if f["key"] != "x":
         return int(f["key"])
     return nav.get("counts", {}).get(f["date"], 1)
+
+
+def runner(suffix=""):
+    return RUNNER.replace('id="theme"', f'id="theme{suffix}"').replace("dots-bite", f"dots-bite{suffix}")

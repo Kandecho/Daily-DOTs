@@ -9,6 +9,7 @@ NAME = "Daily DOTs"
 SUBTITLE = "全球晚间新闻"
 # 每期成品位于 editions/YYYY-MM-DD/，回首页的唯一站内链接。
 HOME_HREF = "../../index.html"
+DAILY_ARCHIVE_HREF = HOME_HREF + "#daily-archive"
 
 
 def edition_html_name(date):

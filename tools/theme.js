@@ -6,8 +6,9 @@
     return root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   }
   function label() {
-    var btn = document.getElementById("theme");
-    if (btn) btn.setAttribute("aria-label", dark() ? "切换到亮色" : "切换到暗色");
+    document.querySelectorAll(".runner").forEach(function (btn) {
+      btn.setAttribute("aria-label", dark() ? "切换到亮色" : "切换到暗色");
+    });
   }
   function apply(next) {
     root.dataset.theme = next;
@@ -33,6 +34,12 @@
         { duration: 1000, easing: "cubic-bezier(.65, 0, .35, 1)", pseudoElement: "::view-transition-new(root)" });
     }).catch(function () {});
   }
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) {
+      root.dataset.theme = e.newValue;
+      label();
+    }
+  });
   document.addEventListener("DOMContentLoaded", function () {
     label();
     // 首帧不播动画：页面画好之后再打开过渡。

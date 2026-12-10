@@ -15,6 +15,7 @@ vm.runInNewContext(script, {
     getElementById: id => id === 'deck' ? deck : { addEventListener() {} },
     addEventListener: (name, callback) => { listeners[name] = callback; }
   },
+  window: {},
   localStorage: { getItem() {}, setItem() {} }, matchMedia: () => ({ matches: false }),
   addEventListener() {}, location: { hash: '' }, requestAnimationFrame: callback => callback()
 });

@@ -32,9 +32,55 @@
     document.body.classList.toggle("on-cover", i === 0);
     document.body.classList.toggle("on-x", pages[i].classList.contains("pg-x"));
   }
+  // The site shell only takes over the outer edge and the latest issue's directory exit.
+  var embedded = window.parent !== window && !!window.frameElement?.dataset.reader;
+  function send(type) { parent.postMessage(type, location.origin); }
+  var touch;
+  if (embedded) {
+    deck.addEventListener("touchstart", function (e) {
+      var p = e.touches[0];
+      touch = e.touches.length === 1 && cur() === 0 ? [p.clientX, p.clientY] : null;
+    }, {passive:true});
+    deck.addEventListener("touchcancel", function () { touch = null; }, {passive:true});
+    deck.addEventListener("touchend", function (e) {
+      var p = e.changedTouches[0];
+      if (touch && cur() === 0 && e.changedTouches.length === 1 &&
+          p.clientX - touch[0] >= 44 && p.clientX - touch[0] >= 1.35 * Math.abs(p.clientY - touch[1])) send("reader:edge");
+      touch = null;
+    }, {passive:true});
+    document.querySelectorAll('article a[href^="http"]').forEach(function (a) {
+      a.target = "_blank"; a.rel = "noopener noreferrer";
+    });
+    // Desktop mouse drag mirrors the touch path; a click still follows the original anchor.
+    var mouse, dragged = false;
+    deck.addEventListener("pointerdown", function (e) {
+      if (e.isPrimary && e.pointerType === "mouse" && e.button === 0) mouse = [e.clientX, e.clientY, cur()];
+    });
+    deck.addEventListener("pointercancel", function () { mouse = null; });
+    deck.addEventListener("pointerup", function (e) {
+      if (!mouse || e.pointerType !== "mouse") return;
+      var dx = e.clientX - mouse[0], dy = e.clientY - mouse[1], page = mouse[2];
+      mouse = null;
+      if (Math.abs(dx) < 44 || Math.abs(dx) < 1.35 * Math.abs(dy)) return;
+      dragged = true;
+      setTimeout(function () { dragged = false; }, 0);
+      if (page === 0 && dx > 0) send("reader:edge");
+      else go(page - Math.sign(dx), true);
+    });
+    document.addEventListener("click", function (e) {
+      if (dragged && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      var a = e.target.closest && e.target.closest('.to-archive, .to-home');
+      if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      send(a.hash.endsWith("archive") ? "reader:archive" : "reader:home");
+    }, true);
+  }
   addEventListener("keydown", function (e) {
     if (e.key === "ArrowRight") go(cur() + 1);
-    else if (e.key === "ArrowLeft") go(cur() - 1);
+    else if (e.key === "ArrowLeft") {
+      if (embedded && cur() === 0) send("reader:edge");
+      else go(cur() - 1);
+    }
   });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#p"]');
