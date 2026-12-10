@@ -9,7 +9,7 @@ const target = key => ({focus: () => {focus=key;}});
 const reading = Array.from({length:7}, () => ({scrollTop:80}));
 const pages = Array.from({length:7}, (_,i) => ({
   scrollTop:80, inert:false, classList:{contains:()=>false},
-  querySelector: q => q === '.pg-reading' ? (i ? reading[i] : null) : target(i===0 ? q : 'heading:'+i)
+  querySelector: q => q === '.pg-reading' ? reading[i] : target(i===0 ? q : 'heading:'+i)
 }));
 const deck = {children:pages, clientWidth:390, scrollLeft:0,
   addEventListener(n,fn){scroll[n]=fn;}, scrollTo(o){this.scrollLeft=o.left;}
@@ -17,7 +17,8 @@ const deck = {children:pages, clientWidth:390, scrollLeft:0,
 const location={hash:'#p2',origin:'https://example.invalid'};
 const window={};window.parent=window;
 vm.runInNewContext(script,{
-  document:{body:{classList:{toggle(){}}},getElementById:()=>deck,addEventListener:(n,fn)=>{listeners[n]=fn;}},
+  document:{body:{classList:{toggle(){}}},documentElement:{classList:{add(){}}},
+    getElementById:()=>deck,addEventListener:(n,fn)=>{listeners[n]=fn;}},
   window, location, history:{replaceState:(s,t,url)=>{states.push(url); location.hash=url;}},
   addEventListener:(n,fn)=>{win[n]=fn;}, requestAnimationFrame:fn=>fn(), matchMedia:()=>({matches:false}),
 });
@@ -36,7 +37,7 @@ assert.equal(pages[0].inert,true);
 assert.equal(pages[3].inert,false);
 click('#p0');
 assert.match(focus,/#p3/);
-assert.equal(pages[0].scrollTop,0);
+assert.equal(reading[0].scrollTop,0);
 assert.equal(states.at(-1),'#p0');
 deck.scrollLeft=1560;
 scroll.scrollend();

@@ -20,12 +20,18 @@
 (function () {
   // Native scroll snap handles swipes; one logical page owns focus and history.
   var deck = document.getElementById("deck"), pages = [...deck.children];
+  var cover = pages[0];
   var embedded = window.parent !== window && !!window.frameElement?.dataset.reader;
+  var edgeHref = /^https?:$/.test(location.protocol) && cover.dataset.edgeHref;
   var hashPage = /^#p(\d+)$/.exec(location.hash);
   var at = hashPage ? Math.min(pages.length - 1, +hashPage[1]) : 0;
   var fromArticle = at;
   function cur() { return deck.clientWidth ? Math.round(deck.scrollLeft / deck.clientWidth) : at; }
   function send(value) { parent.postMessage(value, location.origin); }
+  function returnFromCover() {
+    if (embedded) send("reader:edge");
+    else location.assign(edgeHref);
+  }
   function storePage() {
     if (embedded) {
       // The shell owns this same-origin frame. Save before the key/click completes.
@@ -56,8 +62,7 @@
     if (save) storePage();
   }
   var touch;
-  if (embedded) {
-    var cover = pages[0];
+  if (embedded || edgeHref) {
     function towardExit(p, threshold) {
       var dx = p.clientX - touch[0], dy = p.clientY - touch[1];
       return dx >= threshold && dx >= 1.35 * Math.abs(dy);
@@ -73,9 +78,11 @@
     }, {passive:false});
     cover.addEventListener("touchcancel", function () { touch = null; }, {passive:true});
     cover.addEventListener("touchend", function (e) {
-      if (touch && cur() === 0 && e.changedTouches.length === 1 && towardExit(e.changedTouches[0], 44)) send("reader:edge");
+      if (touch && cur() === 0 && e.changedTouches.length === 1 && towardExit(e.changedTouches[0], 44)) returnFromCover();
       touch = null;
     }, {passive:true});
+  }
+  if (embedded) {
     document.querySelectorAll('article a[href^="http"]').forEach(function (a) {
       a.target = "_blank"; a.rel = "noopener noreferrer";
     });
@@ -92,7 +99,7 @@
       if (Math.abs(dx) < 44 || Math.abs(dx) < 1.35 * Math.abs(dy)) return;
       dragged = true;
       setTimeout(function () { dragged = false; }, 0);
-      if (page === 0 && dx > 0) send("reader:edge");
+      if (page === 0 && dx > 0) returnFromCover();
       else go(page - Math.sign(dx), true);
     });
     document.addEventListener("click", function (e) {
@@ -108,7 +115,7 @@
     if (e.target?.closest?.("input,textarea,select,[contenteditable],.table")) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
-      if (e.key === "ArrowLeft" && embedded && at === 0) send("reader:edge");
+      if (e.key === "ArrowLeft" && (embedded || edgeHref) && at === 0) returnFromCover();
       else go(at + (e.key === "ArrowRight" ? 1 : -1), true);
     }
   });
@@ -136,6 +143,7 @@
     var match = /^#p(\d+)$/.exec(location.hash);
     go(match ? +match[1] : 0, false, true, false);
   });
+  document.documentElement.classList.add("reader-enhanced");
   go(at, false, false);
 
 })();

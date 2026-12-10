@@ -91,8 +91,8 @@ def render(issues, weekly=()):
         return f'<a data-panel-link="{panel}" href="{href}">{label}</a>'
 
     def surface(id, mast, content, exits=""):
-        outlet = f'<nav class="face-exits" aria-label="返回导航">{exits}</nav>' if exits else ""
-        return f'<section id="{id}" data-panel><div class="face-in">{mast}{outlet}{content}</div></section>'
+        outlet = f'<nav class="archive-up" aria-label="返回导航">{exits}</nav>' if exits else ""
+        return f'<section id="{id}" data-panel><div class="face-in">{mast}{content}{outlet}</div></section>'
 
     latest = url(issues[0]["html"])
     home_link = link("home", "#home", "回到首页")
@@ -118,7 +118,7 @@ def render(issues, weekly=()):
                   f'<span class="d">{research.SUBTITLE}</span>'
                   f'<time class="w" datetime="{weekly[0]["date"]}">{cn_date(weekly[0]["date"], False)}更新</time></a>')
         modules = surface("research", masthead("研究目录", "", suffix="-research"),
-                          f'<nav class="issues" aria-label="研究模块">{module}</nav>', home_link)
+                          f'<nav class="issues" aria-label="研究模块">{module}</nav>')
         weekly_reader = reader("weekly", weekly[0], "research-archive", "往期周报", "单独打开周报")
         week_rows = "".join(row(issue, "研究周报", panel="weekly" if i == 0 else None)
                             for i, issue in enumerate(weekly))

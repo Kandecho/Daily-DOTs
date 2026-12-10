@@ -37,13 +37,14 @@ def render_flip_day(geo, day, layout, nav, source_name, publication=None):
     if publication:
         name, dateline, home, exit_label = publication
     if nav.get("standalone") and not publication:
-        home, exit_label = DAILY_ARCHIVE_HREF, "往期日刊"
-    outlet = f'<nav class="face-exits" aria-label="返回导航"><a class="to-archive" href="{home}">{exit_label}</a></nav>'
+        home, exit_label = DAILY_ARCHIVE_HREF, "回到往期目录"
+    edge = f' data-edge-href="{esc(nav["edge_href"])}"' if nav.get("edge_href") else ""
+    outlet = f'<nav class="pg-actions" aria-label="返回导航"><a class="to-archive" href="{home}">{exit_label}</a></nav>'
     cover = (
-        f'<section class="pg pg-cover" id="{page_id(0)}"><div class="pg-in">'
-        f'{mast_nav}{masthead(dateline, count, name=name)}{outlet}'
+        f'<section class="pg pg-cover" id="{page_id(0)}"{edge}><div class="pg-reading"><div class="pg-in">'
+        f'{mast_nav}{masthead(dateline, count, name=name)}'
         f'<nav class="ov" aria-label="目录">{"".join(rows)}</nav>'
-        f'</div></section>')
+        f'</div></div>{outlet}</section>')
 
     # 第 1…N 页：一条一页
     pages = [cover]
@@ -83,8 +84,8 @@ def render_flip_day(geo, day, layout, nav, source_name, publication=None):
 def article_navigation(n, count):
     previous = f'<a class="article-prev" href="#p{n - 1}">上一条</a>' if n > 1 else ""
     following = f'<a class="article-next" href="#p{n + 1}">下一条</a>' if n < count else ""
-    return (f'<nav class="pg-foot" aria-label="刊内导航">{previous}'
-            f'<a class="to-toc" href="#p0">回到目录</a>{following}</nav>')
+    return (f'<nav class="pg-actions" aria-label="刊内导航">{previous}'
+            f'<a class="to-toc" href="#p0">回到本期目录</a>{following}</nav>')
 
 
 def masthead(left, right, *, name=NAME, suffix=""):

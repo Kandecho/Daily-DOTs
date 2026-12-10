@@ -116,25 +116,27 @@ class DailyTests(unittest.TestCase):
         layout, rep = sheet.load(None, day, geo, {day["date"]: {"1", "2", "3", "4", "5", "x"}})
         return flip.render_flip_day(geo, day, layout, {"standalone": True}, DRAFT.name), day
 
-    def test_each_page_has_its_own_bottom_button(self):
+    def test_each_page_has_its_own_floating_return(self):
         html, day = self.render_sample()
         # 条目里还嵌着小节 <section>，按每页开头切分，而不是找配对的结束标签
         pages = re.findall(r'<section class="pg[^"]*" id="p(\d+)">(.*?)(?=<section class="pg[ "]|</main>)', html, re.S)
         self.assertEqual(len(pages), len(day["items"]) + 1)
         for n, body in pages:
+            self.assertRegex(body, r'^<div class="pg-reading"><div class="pg-in">.*</div></div><nav class="pg-actions"')
             if n == "0":
-                self.assertIn(f'class="to-archive" href="{core.DAILY_ARCHIVE_HREF}"', body)
-                self.assertLess(body.index('class="face-exits"'), body.index('class="ov"'))
+                self.assertIn(f'class="to-archive" href="{core.DAILY_ARCHIVE_HREF}">回到往期目录</a>', body)
+                self.assertLess(body.index('class="ov"'), body.index('class="pg-actions"'))
                 continue
-            self.assertIn('class="to-toc" href="#p0"', body)
+            self.assertIn('class="to-toc" href="#p0">回到本期目录</a>', body)
             self.assertIn('<h2 class="hl" tabindex="-1">', body)
-            self.assertRegex(body, r'^<div class="pg-reading"><div class="pg-in">.*</div></div><nav class="pg-foot"')
             self.assertEqual('class="article-prev"' in body, int(n)>1)
             self.assertEqual('class="article-next"' in body, int(n)<len(day["items"]))
         css = (ROOT / "tools/flip.css").read_text(encoding="utf-8").split("@media print")[0]
         self.assertRegex(css, r"\.pg-reading\s*\{[^}]*overflow-y:auto")
-        self.assertIn("env(safe-area-inset-bottom, 0px)", css)
-        self.assertIn("min-height:44px", css)
+        self.assertIn("(hover:hover) and (pointer:fine)", css)
+        reading_css = (ROOT / "tools/reading.css").read_text(encoding="utf-8")
+        self.assertIn("env(safe-area-inset-bottom, 0px)", reading_css)
+        self.assertIn("min-height:44px", reading_css)
         self.assertIn("viewport-fit=cover", (ROOT / "tools/flip.html").read_text(encoding="utf-8"))
 
     def test_masthead_switch_is_shared_and_degrades(self):
