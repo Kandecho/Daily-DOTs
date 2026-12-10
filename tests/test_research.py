@@ -23,8 +23,7 @@ class ResearchTests(unittest.TestCase):
     def test_public_reader_keeps_exact_copy_and_compact_masthead(self):
         out = research.render(issue())
         self.assertIn('>Research Weekly</h1>', out)
-        self.assertIn('<span>Agent 记忆研究</span>', out)
-        self.assertNotIn(issue()["period"], out)
+        self.assertIn('<span>Agent 记忆研究 · 2099-02-01—05</span>', out)
         self.assertIn('href="#p0">回到目录</a>', out)
         self.assertIn('href="../../index.html#research-archive"', out)
         self.assertIn('href="https://example.org/report"', out)

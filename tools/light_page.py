@@ -7,7 +7,7 @@ from page import esc, inline, render_blocks
 ASSETS = Path(__file__).with_name('assets')
 
 
-def render_light_page(item, number):
+def render_light_page(item, number, navigation):
     light = item['light']
     word = f'<div class="light-word">{inline(light["word"])}</div>' if light.get('word') else ''
     gloss = f'<p class="light-gloss">{inline(light["gloss"])}</p>' if light.get('gloss') else ''
@@ -21,8 +21,8 @@ def render_light_page(item, number):
             '<span class="light-tape" aria-hidden="true"></span>'
             f'<article class="light-letter" id="s-{item_key(item)}">'
             f'<img class="light-botanical" alt="" aria-hidden="true" src="data:image/png;base64,{flower}">'
-            f'{word}{gloss}{divider}<h2 class="hl">{inline(item["title"])}</h2>'
+            f'{word}{gloss}{divider}<h2 class="hl" tabindex="-1">{inline(item["title"])}</h2>'
             f'<div class="body"><div class="light-copy">{paragraphs}</div>{sources}</div>'
             f'<div class="light-category" lang="fr">{inline(light["category_fr"])}</div>'
-            '</article></div><p class="pg-foot"><a class="to-toc" href="#p0">回到目录</a></p>'
+            f'</article></div>{navigation}'
             '</div></section>')

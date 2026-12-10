@@ -36,13 +36,13 @@ def render_flip_day(geo, day, layout, nav, source_name, publication=None):
     exit_label = "回到首页"
     if publication:
         name, dateline, home, exit_label = publication
-    archive = "" if publication or not nav.get("standalone") else (
-        f'<a class="to-archive" href="{DAILY_ARCHIVE_HREF}">往期日刊</a>')
+    if nav.get("standalone") and not publication:
+        home, exit_label = DAILY_ARCHIVE_HREF, "往期日刊"
+    outlet = f'<nav class="face-exits" aria-label="返回导航"><a class="to-archive" href="{home}">{exit_label}</a></nav>'
     cover = (
         f'<section class="pg pg-cover" id="{page_id(0)}"><div class="pg-in">'
-        f'{mast_nav}{masthead(dateline, count, name=name)}'
+        f'{mast_nav}{masthead(dateline, count, name=name)}{outlet}'
         f'<nav class="ov" aria-label="目录">{"".join(rows)}</nav>'
-        f'<p class="pg-foot"><a class="to-home" href="{home}">{exit_label}</a>{archive}</p>'
         f'</div></section>')
 
     # 第 1…N 页：一条一页
@@ -52,7 +52,7 @@ def render_flip_day(geo, day, layout, nav, source_name, publication=None):
         st = S[key]
         if it["kind"] == "light":
             from light_page import render_light_page
-            pages.append(render_light_page(it, n))
+            pages.append(render_light_page(it, n, article_navigation(n, len(items))))
             continue
         x = it["kind"] == "explore"
         f = st.get("follows")
@@ -64,8 +64,8 @@ def render_flip_day(geo, day, layout, nav, source_name, publication=None):
             f'<article class="story{" s-explore" if x else ""}" id="{story_id(key)}">'
             f'<p class="kicker"><span class="no">{"探索位" if x else it["number"]}</span>'
             f'<span class="domain">{esc(it["domain"])}</span>{fol}</p>'
-            f'<h2 class="hl">{inline(it["title"])}</h2>{art}{render_body(it, issue=st["issue"])}</article>'
-            f'<p class="pg-foot"><a class="to-toc" href="#{page_id(0)}">回到目录</a></p>'
+            f'<h2 class="hl" tabindex="-1">{inline(it["title"])}</h2>{art}{render_body(it, issue=st["issue"])}</article>' +
+            article_navigation(n, len(items)) +
             f'</div></section>')
 
     fill = {
@@ -77,18 +77,20 @@ def render_flip_day(geo, day, layout, nav, source_name, publication=None):
     if has_light:
         styles.append("light_page.css")
     result = fill_template("flip.html", fill, extra_css=styles)
-    if has_light:
-        # The existing navigation toggles on-x for the dark exploration page.
-        result = result.replace('document.body.classList.toggle("on-x", pages[i].classList.contains("pg-x"));',
-                                'document.body.classList.toggle("on-x", pages[i].classList.contains("pg-x"));\n'
-                                '    document.body.classList.toggle("on-light", pages[i].classList.contains("pg-light"));')
     return result
+
+
+def article_navigation(n, count):
+    previous = f'<a class="article-prev" href="#p{n - 1}">上一条</a>' if n > 1 else ""
+    following = f'<a class="article-next" href="#p{n + 1}">下一条</a>' if n < count else ""
+    return (f'<nav class="pg-foot" aria-label="刊内导航">{previous}'
+            f'<a class="to-toc" href="#p0">回到目录</a>{following}</nav>')
 
 
 def masthead(left, right, *, name=NAME, suffix=""):
     """首页和目录页共用的报头：刊名、日期线，和坐在双线上的日月。样式在 masthead.css，切换在 theme.js。"""
     name_class = "nameplate" if name == NAME else "nameplate nameplate-wide"
-    return (f'<div class="mast"><h1 class="{name_class}">{esc(name)}</h1>'
+    return (f'<div class="mast"><h1 class="{name_class}" tabindex="-1">{esc(name)}</h1>'
             f'<div class="dateline"><span>{left}</span><span>{right}</span>{runner(suffix)}</div></div>')
 
 

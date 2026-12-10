@@ -1,26 +1,43 @@
 /* 纸片末页：颜色、字级和留白固定，长度由正文决定。 */
-.pg-light{letter-spacing:normal;background:var(--paper);color:var(--ink)}
-.pg-light .pg-in{padding:35px 16px 0;background:radial-gradient(ellipse at 8% 30%,#dce2f166,transparent 65%),var(--paper)}
+.pg-light{
+  --light-ground:#e8eef0; --light-sheet:#f3f6f7; --light-back:#d1dce2;
+  --light-edge:#aebfc7; --light-tape:#b9cbd1; --light-ink:#313b42;
+  --light-muted:#4b5b64; --light-wash:#cad8df80; --light-border:#8197a928;
+  letter-spacing:normal;background:var(--light-ground);color:var(--light-ink)
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .pg-light{
+  --light-ground:#232c31; --light-sheet:#2c373d; --light-back:#323f46;
+  --light-edge:#475960; --light-tape:#415259; --light-ink:#d3dce0;
+  --light-muted:#b6c5cd; --light-wash:#40526255; --light-border:#7f949e38
+ }
+}
+:root[data-theme="dark"] .pg-light{
+  --light-ground:#232c31; --light-sheet:#2c373d; --light-back:#323f46;
+  --light-edge:#475960; --light-tape:#415259; --light-ink:#d3dce0;
+  --light-muted:#b6c5cd; --light-wash:#40526255; --light-border:#7f949e38
+}
+.pg-light .pg-in{padding:35px 16px 0;background:radial-gradient(ellipse at 8% 30%,var(--light-wash),transparent 65%),var(--light-ground)}
 .light-collage{position:relative;margin:0 10px 0 4px;padding:0 0 12px}
-.light-back{position:absolute;inset:15px -7px 3px 8px;background:#dce2f1;border:1px solid #bfc8e0;transform:rotate(2deg)}
-.light-letter{position:relative;padding:78px 22px 18px;background:var(--paper);border:1px solid #bfc8e0;outline:3px solid var(--paper);box-shadow:0 6px 20px #1e274818;overflow-wrap:anywhere}
-.light-letter:before{content:'';position:absolute;inset:7px;border:1px solid #1e27481b;pointer-events:none}
-.light-tape{position:absolute;z-index:3;top:-8px;left:36%;width:84px;height:19px;background:#bfc8e078;transform:rotate(-3deg);border-left:1px dashed #a9b3cc;border-right:1px dashed #a9b3cc}
+.light-back{position:absolute;inset:15px -7px 3px 8px;background:var(--light-back);border:1px solid var(--light-edge);transform:rotate(2deg)}
+.light-letter{position:relative;padding:78px 22px 18px;background:var(--light-sheet);border:1px solid var(--light-edge);outline:3px solid var(--light-sheet);box-shadow:0 6px 20px #1e274818;overflow-wrap:anywhere}
+.light-letter:before{content:'';position:absolute;inset:7px;border:1px solid var(--light-border);pointer-events:none}
+.light-tape{position:absolute;z-index:3;top:-8px;left:36%;width:84px;height:19px;background:var(--light-tape);transform:rotate(-3deg);border-left:1px dashed var(--light-edge);border-right:1px dashed var(--light-edge)}
 .light-botanical{position:absolute;width:90px;height:auto;right:-15px;top:-12px;transform:rotate(8deg);pointer-events:none}
 .light-word{font:italic 43px/1.1 "Daily Latin","Daily WenKai",serif;letter-spacing:-.03em;margin:8px 0 10px}
-.light-gloss{font:17px/1.9 "Daily WenKai",serif;color:var(--ink-2);margin:0 0 23px}
-.light-divider{width:50px;border-top:1px solid #a9b3cc;margin-bottom:22px}
-.pg-light .hl{font:400 26px/1.5 "Daily WenKai",serif;letter-spacing:.015em;margin:0 0 20px;color:var(--ink)}
-.pg-light .body,.light-copy{font:16.5px/1.9 "Daily WenKai",serif;color:var(--ink)}
+.light-gloss{font:17px/1.9 "Daily WenKai",serif;color:var(--light-muted);margin:0 0 23px}
+.light-divider{width:50px;border-top:1px solid var(--light-edge);margin-bottom:22px}
+.pg-light .hl{font:400 26px/1.5 "Daily WenKai",serif;letter-spacing:.015em;margin:0 0 20px;color:var(--light-ink)}
+.pg-light .body,.light-copy{font:16.5px/1.9 "Daily WenKai",serif;color:var(--light-ink)}
 .light-copy p{margin:0 0 15px}.light-copy .key{font:inherit;font-weight:400;border:0;padding:0}
 .light-letter .q{color:inherit;font-weight:400;font-variant-numeric:normal}.light-letter strong{color:inherit}
-.light-source{border-top:1px solid #dce2f1;padding-top:14px;font:11px/1.7 var(--sans);color:var(--ink-2)}
+.light-source{border-top:1px solid var(--light-edge);padding-top:14px;font:11px/1.7 var(--sans);color:var(--light-muted)}
 .light-source p{margin:0}.light-source a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.light-category{font:italic 20px/1.9 "Daily Latin","Daily WenKai",serif;text-align:right;color:var(--ink-2);margin:15px 0 0}
+.light-category{font:italic 20px/1.9 "Daily Latin","Daily WenKai",serif;text-align:right;color:var(--light-muted);margin:15px 0 0}
 .pg-light .pg-foot{padding-top:20px}
-.pg-light .to-toc{background:var(--card);color:var(--ink-2);border-color:#a9b3cc;font:13px/24px var(--sans);letter-spacing:normal;box-shadow:none;padding:9px 20px}
-body.flip.on-light::after{background:linear-gradient(to bottom,transparent,var(--paper) 70%)}
-.light-source a:focus-visible{outline:2px solid #46536f;outline-offset:5px}
+.pg-light .to-toc{background:var(--card);color:var(--light-muted);border-color:var(--light-edge);font:13px/24px var(--sans);letter-spacing:normal;box-shadow:none;padding:9px 20px}
+
+.light-source a:focus-visible{outline:2px solid var(--light-muted);outline-offset:5px}
 @media(min-width:640px){.pg-light .pg-in{padding:35px 42px 0}.light-letter{padding:90px 38px 24px}.light-word{font-size:54px}.light-copy{font-size:17px}}
 @media(max-width:350px){.pg-light .pg-in{padding:35px 12px 0}.light-letter{padding:78px 17px 17px}.light-word{font-size:36px}.pg-light .hl{font-size:22px}.light-botanical{width:80px}}
 @media print{.light-collage{break-inside:avoid}.pg-light{print-color-adjust:exact}}

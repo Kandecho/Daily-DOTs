@@ -61,7 +61,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn("2099-01-01", text)
         self.assertIn("2098-12-31", text)
         self.assertNotIn("今日", text)
-        self.assertIn('<div class="mast"><h1 class="nameplate">Daily DOTs</h1>', text)
+        self.assertIn('<div class="mast"><h1 class="nameplate" tabindex="-1">Daily DOTs</h1>', text)
         self.assertIn('<button class="runner" id="theme"', text)
         self.assertEqual(len({a["href"] for a in links if a.get("class") == "issue"}), 2, "各期目录只链接两期日报")
         for link in links:

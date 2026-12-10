@@ -74,7 +74,7 @@ def render(source):
     day = parse(source)
     layout = {"stories": {str(it["number"]): {"issue": day["date"]} for it in day["items"]}}
     out = flip.render_flip_day(None, day, layout, {"standalone": True}, "",
-                               (NAME, SUBTITLE, ARCHIVE, "往期周报"))
+                               (NAME, SUBTITLE + " · " + page.esc(day["period"]), ARCHIVE, "往期周报"))
     errors = page.verify(day, out)
     if errors:
         raise ValueError("\n".join(errors))

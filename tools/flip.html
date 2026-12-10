@@ -18,23 +18,43 @@
 </main>
 <script>
 (function () {
-  // 翻页：横向 scroll-snap 负责滑动；方向键和目录链接换算成页码再滚动
-  var deck = document.getElementById("deck"), pages = deck.children;
-  var smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function cur() { return Math.round(deck.scrollLeft / deck.clientWidth); }
-  function go(i, instant) {
-    i = Math.max(0, Math.min(pages.length - 1, i));
-    pages[i].scrollTop = 0;
-    deck.scrollTo({ left: i * deck.clientWidth, behavior: instant || !smooth ? "auto" : "smooth" });
+  // Native scroll snap handles swipes; one logical page owns focus and history.
+  var deck = document.getElementById("deck"), pages = [...deck.children];
+  var embedded = window.parent !== window && !!window.frameElement?.dataset.reader;
+  var hashPage = /^#p(\d+)$/.exec(location.hash);
+  var at = hashPage ? Math.min(pages.length - 1, +hashPage[1]) : 0;
+  var fromArticle = at;
+  function cur() { return deck.clientWidth ? Math.round(deck.scrollLeft / deck.clientWidth) : at; }
+  function send(value) { parent.postMessage(value, location.origin); }
+  function storePage() {
+    if (embedded) {
+      // The shell owns this same-origin frame. Save before the key/click completes.
+      window.frameElement.dispatchEvent(new CustomEvent("readerpage", {detail:at}));
+    }
+    else if (location.hash !== "#p" + at && (at > 0 || location.hash)) {
+      try { history.replaceState(history.state, "", "#p" + at); } catch (_) {}
+    }
   }
-  function sync() {
-    var i = cur();
+  function activate(i) {
+    at = i;
+    if (i > 0) fromArticle = i;
+    pages.forEach((p, n) => { p.inert = n !== i; });
     document.body.classList.toggle("on-cover", i === 0);
     document.body.classList.toggle("on-x", pages[i].classList.contains("pg-x"));
+    document.body.classList.toggle("on-light", pages[i].classList.contains("pg-light"));
   }
-  // The site shell only takes over the outer edge and the latest issue's directory exit.
-  var embedded = window.parent !== window && !!window.frameElement?.dataset.reader;
-  function send(type) { parent.postMessage(type, location.origin); }
+  function go(i, focus = false, reset = true, save = true) {
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    if (reset) pages[i].scrollTop = 0;
+    deck.scrollTo({left:i * deck.clientWidth, behavior:"instant"});
+    activate(i);
+    if (focus) {
+      var target = i ? pages[i].querySelector("h2") :
+        pages[0].querySelector('.ov a[href="#p' + fromArticle + '"]') || pages[0].querySelector("h1");
+      target?.focus({preventScroll:i !== 0});
+    }
+    if (save) storePage();
+  }
   var touch;
   if (embedded) {
     deck.addEventListener("touchstart", function (e) {
@@ -72,38 +92,44 @@
       var a = e.target.closest && e.target.closest('.to-archive, .to-home');
       if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      send(a.hash.endsWith("archive") ? "reader:archive" : "reader:home");
+      send("reader:archive");
     }, true);
   }
   addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") go(cur() + 1);
-    else if (e.key === "ArrowLeft") {
-      if (embedded && cur() === 0) send("reader:edge");
-      else go(cur() - 1);
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.target?.closest?.("input,textarea,select,[contenteditable],.table")) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (e.key === "ArrowLeft" && embedded && at === 0) send("reader:edge");
+      else go(at + (e.key === "ArrowRight" ? 1 : -1), true);
     }
   });
   document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest('a[href^="#p"]');
-    if (!a) return;
-    // 回目录保留原生锚点跳转，不依赖 scrollTo 或脚本状态；脚本可用时顺便复位目录页内滚动。
-    if (a.classList.contains("to-toc")) { pages[0].scrollTop = 0; return; }
+    var a = e.target.closest?.('a[href^="#p"]');
+    if (!a || e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     e.preventDefault();
-    go(+a.getAttribute("href").slice(2));
+    go(+a.getAttribute("href").slice(2), true);
   });
+  function settle() {
+    var i = cur();
+    if (i === at || !pages[i] || Math.abs(deck.scrollLeft - i * deck.clientWidth) > 1) return;
+    activate(i);
+    storePage();
+  }
   var ticking = false;
   deck.addEventListener("scroll", function () {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(function () { ticking = false; sync(); });
+    requestAnimationFrame(function () { ticking = false; settle(); });
   });
-  var at = 0;
-  addEventListener("resize", function () { deck.scrollLeft = at * deck.clientWidth; });
-  deck.addEventListener("scrollend", function () { at = cur(); });
-  var m = /^#p(\d+)$/.exec(location.hash);
-  if (m) go(+m[1], true);
-  at = cur();
-  sync();
-  addEventListener("beforeprint", function () { deck.scrollLeft = 0; });
+  deck.addEventListener("scrollend", settle);
+  addEventListener("resize", function () { go(at, false, false, false); });
+  addEventListener("hashchange", function () {
+    var match = /^#p(\d+)$/.exec(location.hash);
+    go(match ? +match[1] : 0, false, true, false);
+  });
+  go(at, false, false);
+
 })();
 </script>
 </body>

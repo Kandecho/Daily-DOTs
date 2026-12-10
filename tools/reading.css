@@ -3,7 +3,7 @@
   ::view-transition { pointer-events:none; }
   :root {
     --reading-paper:#f4f6f0; --reading-directory:#e7ede4;
-    --reading-ink:#363a39; --reading-secondary:#434f45; --reading-muted:#566455;
+    --reading-strong:#2f3532; --reading-ink:#363a39; --reading-secondary:#434f45; --reading-muted:#566455;
     --reading-rule:#9ab493; --reading-rule-quiet:#bccdb6;
     --reading-accent:#2d5a27; --reading-accent-strong:#1e481c;
     --reading-exploration:#315f50;
@@ -11,7 +11,7 @@
   @media (prefers-color-scheme:dark) {
     :root:not([data-theme="light"]) {
       --reading-paper:#252927; --reading-directory:#303a31;
-      --reading-ink:#c5cebd; --reading-secondary:#b4c0b0; --reading-muted:#a8b2a7;
+      --reading-strong:#cfd4b9; --reading-ink:#c5cebd; --reading-secondary:#b4c0b0; --reading-muted:#a8b2a7;
       --reading-rule:#68886a; --reading-rule-quiet:#485f49;
       --reading-accent:#a3c9a8; --reading-accent-strong:#c7e2ca;
       --reading-exploration:#a7cfbf;
@@ -19,7 +19,7 @@
   }
   :root[data-theme="dark"] {
     --reading-paper:#252927; --reading-directory:#303a31;
-    --reading-ink:#c5cebd; --reading-secondary:#b4c0b0; --reading-muted:#a8b2a7;
+    --reading-strong:#cfd4b9; --reading-ink:#c5cebd; --reading-secondary:#b4c0b0; --reading-muted:#a8b2a7;
     --reading-rule:#68886a; --reading-rule-quiet:#485f49;
     --reading-accent:#a3c9a8; --reading-accent-strong:#c7e2ca;
     --reading-exploration:#a7cfbf;
@@ -34,15 +34,10 @@
     --x-accent:var(--reading-exploration); --x-rule:var(--reading-rule);
   }
   .pg-cover { background:var(--reading-directory); }
-  body.flip.on-cover::after {
-    background:linear-gradient(to bottom,transparent,var(--reading-directory) 70%);
-  }
-  .pg-light, .pg-light .pg-in, .pg-light .light-letter {
-    background-color:var(--reading-paper); color:var(--reading-ink);
-  }
-  body.flip.on-light::after {
-    background:linear-gradient(to bottom,transparent,var(--reading-paper) 70%);
-  }
+  .flip .story .body strong { color:var(--reading-strong); }
+  .flip .story .body :is(a,.q,.dt) strong { color:inherit; }
+  .flip .story .body strong a { color:var(--ink); text-decoration:underline; }
+  .flip .story .body strong .dt:not(.fut) { color:var(--ink); }
 }
 
 @media screen {
@@ -64,11 +59,14 @@
 .mast .nameplate { font-family:Georgia,"Times New Roman",serif; }
 .pg-cover .nameplate { overflow-wrap:anywhere; }
 .pg-cover .nameplate-wide { font-size:clamp(32px,9vw,56px); }
-.pg-cover .pg-foot { gap:12px; flex-wrap:wrap; }
-.to-archive {
-  color:var(--ink); pointer-events:auto; display:inline-flex; align-items:center; min-height:44px;
-  text-underline-offset:.22em; font:600 14px/1.3 var(--sans);
+
+/* Publication exits: same position directly after each masthead. */
+.face-exits { display:flex; align-items:center; gap:.75rem; }
+.face-exits a {
+  display:inline-flex; align-items:center; min-height:44px; color:var(--accent);
+  font:600 14px/1.3 var(--sans); text-underline-offset:.22em;
 }
+.face-exits a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 @media screen {
  .pg-x { --x-ink-2:var(--reading-secondary); --x-fut:var(--reading-accent-strong); }
 }

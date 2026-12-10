@@ -88,8 +88,8 @@ def audit_html(raw, rendered, day):
     if any(link.startswith("#") and link[1:] not in parsed.ids for link in parsed.links):
         raise ValueError("目录链接指向不存在的页")
     local = [link for link in parsed.links if link and not link.startswith(("#", "http://", "https://"))]
-    if local != [core.HOME_HREF, core.DAILY_ARCHIVE_HREF]:
-        raise ValueError(f"站内链接只允许首页和往期目录：{local}")
+    if local != [core.DAILY_ARCHIVE_HREF]:
+        raise ValueError(f"站内链接只允许返回往期日刊：{local}")
     # Independently compare every marked source paragraph/heading, so the bridge
     # cannot lose a block and still pass the renderer's own round-trip check.
     chunks = re.findall(r'<!-- story .*?-->\n(.*?)<!-- endstory -->', raw, re.S)

@@ -82,7 +82,7 @@ def render(issues, weekly=()):
 
     def row(issue, label, latest=False, panel=None):
         mark = ' id="latest-issue"' if latest else ""
-        go = f' data-panel-link="{panel}"' if panel else ""
+        go = f' data-panel-link="{panel}" data-issue-date="{issue["date"]}"' if panel else ""
         return (f'<a class="issue"{mark} href="{url(issue["html"])}"{go}>'
                 f'<time class="d" datetime="{issue["date"]}">{cn_date(issue["date"], False)}</time>'
                 f'<span class="w">{escape(label)}</span></a>')
@@ -91,8 +91,8 @@ def render(issues, weekly=()):
         return f'<a data-panel-link="{panel}" href="{href}">{label}</a>'
 
     def surface(id, mast, content, exits=""):
-        return (f'<section id="{id}" data-panel><div class="face-in">{mast}{content}'
-                f'<nav class="face-exits" aria-label="返回导航">{exits}</nav></div></section>')
+        outlet = f'<nav class="face-exits" aria-label="返回导航">{exits}</nav>' if exits else ""
+        return f'<section id="{id}" data-panel><div class="face-in">{mast}{outlet}{content}</div></section>'
 
     latest = url(issues[0]["html"])
     home_link = link("home", "#home", "回到首页")
@@ -100,12 +100,17 @@ def render(issues, weekly=()):
     home = surface("home", masthead(SUBTITLE, ""),
                    f'<nav class="cover-links" aria-label="两侧入口">{home_research}'
                    f'{link("daily", latest, "当期日刊 →")}</nav>')
-    daily = (f'<section data-panel id="daily"><a data-reader-src href="{latest}">打开当期日刊</a></section>')
-    rows = "".join(row(issue, weekday(issue["date"]), i == 0, "daily" if i == 0 else None)
+    def reader(id, issue, archive_id, archive_label, label):
+        return (f'<section data-panel id="{id}"><div class="frame-fallback face-in">'
+                f'<nav class="face-exits" aria-label="返回导航">{link(archive_id, "#" + archive_id, archive_label)}</nav>'
+                f'<a data-reader-src data-issue-date="{issue["date"]}" href="{url(issue["html"])}">{label}</a>'
+                '</div></section>')
+
+    daily = reader("daily", issues[0], "daily-archive", "往期日刊", "单独打开日刊")
+    rows = "".join(row(issue, weekday(issue["date"]), i == 0, "daily")
                    for i, issue in enumerate(issues))
     daily_archive = surface("daily-archive", masthead("往期日刊", f"{len(issues)} 期", suffix="-daily-archive"),
-                            f'<nav class="issues" aria-label="各期日刊">{rows}</nav>',
-                            link("daily", latest, "回到本期目录") + home_link)
+                            f'<nav class="issues" aria-label="各期日刊">{rows}</nav>', home_link)
     research_faces = ""
     if weekly:
         week = url(weekly[0]["html"])
@@ -114,13 +119,12 @@ def render(issues, weekly=()):
                   f'<time class="w" datetime="{weekly[0]["date"]}">{cn_date(weekly[0]["date"], False)}更新</time></a>')
         modules = surface("research", masthead("研究目录", "", suffix="-research"),
                           f'<nav class="issues" aria-label="研究模块">{module}</nav>', home_link)
-        weekly_reader = f'<section data-panel id="weekly"><a data-reader-src href="{week}">打开当期周报</a></section>'
-        week_rows = "".join(row(issue, "研究周报", panel="weekly" if i == 0 else None)
-                            for i, issue in enumerate(weekly))
+        weekly_reader = reader("weekly", weekly[0], "research-archive", "往期周报", "单独打开周报")
+        week_rows = "".join(row(issue, "研究周报", panel="weekly") for issue in weekly)
         weekly_archive = surface("research-archive",
                                  masthead(research.SUBTITLE, "往期", name=research.NAME, suffix="-research-archive"),
                                  f'<nav class="issues" aria-label="各期研究周报">{week_rows}</nav>',
-                                 link("weekly", week, "回到本期周报") + link("research", "#research", "回到研究目录") + home_link)
+                                 link("research", "#research", "回到研究目录"))
         research_faces = modules + weekly_reader + weekly_archive
 
     return f'''<!doctype html>
