@@ -46,3 +46,73 @@ deck.clientWidth=320;
 win.resize();
 assert.equal(deck.scrollLeft,1280);
 console.log('Reader focus, replace-only history, and resize restoration verified.');
+
+{
+  // Regression coverage for the site shell, separate from the reader above.
+  const shellScript = fs.readFileSync(path.join(__dirname, '../tools/site_navigation.js'), 'utf8');
+
+  function shell(initial = '') {
+    const doc = {}, win = {};
+    let focus;
+    const panels = ['home', 'research', 'daily'].map(id => ({
+      id, events: {},
+      querySelector: q => q === "a[data-reader-src]" ? null : ({focus: () => { focus = id; }}),
+      addEventListener(type, listener) { this.events[type] = listener; },
+    }));
+    let location = new URL('https://example.invalid/Daily-DOTs/' + initial);
+    vm.runInNewContext(shellScript, {
+      document: {
+        documentElement: {classList: {add() {}}},
+        querySelectorAll: () => panels,
+        addEventListener(type, listener) { doc[type] = listener; },
+      },
+      get location() { return location; },
+      history: {pushState(_state, _title, url) { location = url; }},
+      addEventListener(type, listener) { win[type] = listener; },
+      matchMedia: () => ({matches: true}), URL, URLSearchParams, performance: {now: () => 1},
+    });
+    return {
+      current: () => panels.find(p => !p.hidden).id,
+      focused: () => focus,
+      drag(panel, pointerType, from, to) {
+        const {events} = panels.find(p => p.id === panel);
+        const event = {isPrimary: true, button: 0, pointerType, pointerId: 1, clientY: 100};
+        events.pointerdown({...event, clientX: from});
+        events.pointerup({...event, clientX: to});
+      },
+      key(key) { win.keydown({key, preventDefault() {}}); },
+      link(panel, detail) {
+        doc.click({button: 0, detail, preventDefault() {},
+          target: {closest: () => ({dataset: {panelLink: panel}})}});
+      },
+    };
+  }
+
+  const mouse = shell();
+  mouse.drag('home', 'mouse', 40, 140);
+  assert.equal(mouse.current(), 'home', 'selecting text to the right does not navigate');
+  mouse.drag('home', 'mouse', 140, 40);
+  assert.equal(mouse.current(), 'home', 'selecting text to the left does not navigate');
+  assert.equal(shell().focused(), undefined, "initial load leaves the homepage masthead alone");
+  const touch = shell();
+  touch.drag('home', 'touch', 50, 150);
+  assert.equal(touch.current(), 'research');
+  touch.drag('research', 'touch', 150, 50);
+  assert.equal(touch.current(), 'home');
+  assert.notEqual(touch.focused(), 'home', 'touch return leaves the homepage masthead alone');
+  touch.drag('home', 'touch', 150, 50);
+  assert.equal(touch.current(), 'daily');
+  const keyboard = shell();
+  keyboard.key('ArrowLeft');
+  assert.equal(keyboard.current(), 'research');
+  keyboard.key('Escape');
+  assert.equal(keyboard.current(), 'home');
+  assert.equal(keyboard.focused(), 'home', 'keyboard return focuses the new page heading');
+  const links = shell('#research');
+  links.link('home', 0);
+  assert.equal(links.focused(), 'home', 'keyboard link activation retains destination focus');
+  const pointerLink = shell();
+  pointerLink.link('research', 1);
+  assert.equal(pointerLink.current(), 'research', 'pointer links keep working');
+  console.log('Homepage mouse drag, touch navigation, and keyboard focus verified.');
+}
