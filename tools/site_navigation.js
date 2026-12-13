@@ -93,8 +93,14 @@
     });
     const focus = frames[id] && !frames[id].hidden && !frames[id].classList.contains("frame-loading") ? frames[id] :
       next.querySelector("h1, .frame-fallback a");
-    // Keep the homepage masthead unfocused on load and pointer navigation.
-    if (id !== "home" || keyboard) focus?.focus({preventScroll:true});
+    if (id !== "home" || keyboard) {
+      focus?.focus({preventScroll:true});
+    } else if (prev) {
+      // Hiding a focused iframe does not return keyboard input to the shell.
+      // Focus the surface on return without putting a ring around the masthead.
+      next.tabIndex = -1;
+      next.focus({preventScroll:true});
+    }
     if (!prev || !side || !animate || reduced.matches || !next.animate) return;
     prev.hidden = false;
     const slide = (el, a, b) => el.animate(

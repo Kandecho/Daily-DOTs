@@ -56,6 +56,7 @@ console.log('Reader focus, replace-only history, and resize restoration verified
     let focus;
     const panels = ['home', 'research', 'daily'].map(id => ({
       id, events: {},
+      focus: () => { focus = id + ':panel'; },
       querySelector: q => q === "a[data-reader-src]" ? null : ({focus: () => { focus = id; }}),
       addEventListener(type, listener) { this.events[type] = listener; },
     }));
@@ -74,6 +75,11 @@ console.log('Reader focus, replace-only history, and resize restoration verified
     return {
       current: () => panels.find(p => !p.hidden).id,
       focused: () => focus,
+      restore(hash, fromFrame = false) {
+        if (fromFrame) focus = 'daily:iframe';
+        location.hash = hash;
+        win.popstate();
+      },
       drag(panel, pointerType, from, to) {
         const {events} = panels.find(p => p.id === panel);
         const event = {isPrimary: true, button: 0, pointerType, pointerId: 1, clientY: 100};
@@ -99,9 +105,12 @@ console.log('Reader focus, replace-only history, and resize restoration verified
   assert.equal(touch.current(), 'research');
   touch.drag('research', 'touch', 150, 50);
   assert.equal(touch.current(), 'home');
-  assert.notEqual(touch.focused(), 'home', 'touch return leaves the homepage masthead alone');
+  assert.equal(touch.focused(), 'home:panel', 'touch return focuses the page, not the masthead');
   touch.drag('home', 'touch', 150, 50);
   assert.equal(touch.current(), 'daily');
+  const historyReturn = shell('#daily');
+  historyReturn.restore('#home', true);
+  assert.equal(historyReturn.focused(), 'home:panel', 'history return transfers focus out of the hidden reader');
   const keyboard = shell();
   keyboard.key('ArrowLeft');
   assert.equal(keyboard.current(), 'research');

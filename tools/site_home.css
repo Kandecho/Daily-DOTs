@@ -28,6 +28,7 @@
 .site-enhanced [data-panel] { background:var(--reading-directory); position:absolute; inset:0; overflow:auto; overscroll-behavior-x:contain; touch-action:pan-y; }
 #home { min-height:100dvh; background:var(--reading-paper); }
 #home .face-in { min-height:100dvh; }
+#home[tabindex="-1"]:focus { outline:none; }
 .cover-content { flex:1 0 auto; padding-block:clamp(1.5rem,6vh,3rem); }
 .cover-note { max-width:34ch; }
 .cover-note h2 { margin:0 0 .6rem; font:700 1.1rem/1.4 var(--serif); }
