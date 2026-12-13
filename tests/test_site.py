@@ -33,10 +33,10 @@ class SiteTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def edition(self, date):
+    def edition(self, date, **metadata):
         folder = self.root / "editions" / date
         folder.mkdir(parents=True, exist_ok=True)
-        meta = json.dumps({"issue_date": date, "title": "TEST"})
+        meta = json.dumps({"issue_date": date, "title": "TEST", **metadata})
         (folder / f"原稿_{date}.md").write_text(f"---\n{meta}\n---\n\n# TEST\n", encoding="utf-8")
         name = f"全球晚间新闻_{date}_翻页.html"
         year, month, day = map(int, date.split("-"))
@@ -75,6 +75,34 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(url.path.startswith("/Daily-DOTs/"), url.path)
             target = self.root / unquote(url.path.removeprefix("/Daily-DOTs/"))
             self.assertTrue(target.is_file(), str(target))
+
+    def test_homepage_renders_only_latest_note_as_plain_text(self):
+        self.edition("2098-12-31", homepage_note="不显示这段旧跋")
+        self.edition("2099-01-01", homepage_note="探索位更有趣 <b> &")
+        result = self.run_site()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        text = (self.root / "index.html").read_text(encoding="utf-8")
+        self.assertIn("今日之跋", text)
+        self.assertIn("探索位更有趣 &lt;b&gt; &amp;", text)
+        self.assertNotIn("不显示这段旧跋", text)
+        self.assertLess(text.index("今日之跋"), text.index("左滑读当期日刊"))
+
+    def test_homepage_does_not_fill_missing_note_from_older_edition(self):
+        self.edition("2098-12-31", homepage_note="不显示这段旧跋")
+        self.edition("2099-01-01")
+        self.assertEqual(self.run_site().returncode, 0)
+        text = (self.root / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("今日之跋", text)
+        self.assertNotIn("不显示这段旧跋", text)
+
+    def test_bad_homepage_note_preserves_existing_homepage(self):
+        self.edition("2099-01-01", homepage_note=["不是纯文本"])
+        index = self.root / "index.html"
+        index.write_text("TEST previous homepage", encoding="utf-8")
+        result = self.run_site()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("homepage_note", result.stderr)
+        self.assertEqual(index.read_text(encoding="utf-8"), "TEST previous homepage")
 
     def test_single_edition_is_preserved_and_rerun_is_deterministic(self):
         issue = self.edition("2098-12-31")

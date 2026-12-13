@@ -79,7 +79,7 @@
     frames[panel.id] = frame;
     panel.prepend(frame);
   }
-  function present(state, animate = true) {
+  function present(state, animate = true, keyboard = false) {
     const id = state.id;
     if (id === current && !state.issue) return;
     if (transition) { transition.forEach(a => a.cancel()); transition = null; }
@@ -93,7 +93,14 @@
     });
     const focus = frames[id] && !frames[id].hidden && !frames[id].classList.contains("frame-loading") ? frames[id] :
       next.querySelector("h1, .frame-fallback a");
-    focus?.focus({preventScroll:true});
+    if (id !== "home" || keyboard) {
+      focus?.focus({preventScroll:true});
+    } else if (prev) {
+      // Hiding a focused iframe does not return keyboard input to the shell.
+      // Focus the surface on return without putting a ring around the masthead.
+      next.tabIndex = -1;
+      next.focus({preventScroll:true});
+    }
     if (!prev || !side || !animate || reduced.matches || !next.animate) return;
     prev.hidden = false;
     const slide = (el, a, b) => el.animate(
@@ -107,19 +114,19 @@
       step.forEach(a => a.cancel());
     }, () => {});
   }
-  function go(id, date) {
+  function go(id, date, keyboard = false) {
     if (!byId(id)) return;
     const state = route(id, date);
     if (id === current && state.issue === frames[id]?.dataset.issue && !+frames[id]?.dataset.page) return;
     history.pushState(null, "", stateURL(state));
-    present(state);
+    present(state, true, keyboard);
   }
   document.addEventListener("click", e => {
     if (e.detail && performance.now() - swipedAt < 180) { e.preventDefault(); return; }
     const a = e.target.closest("a[data-panel-link]");
     if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    go(a.dataset.panelLink, a.dataset.issueDate);
+    go(a.dataset.panelLink, a.dataset.issueDate, e.detail === 0);
   });
   function restore() { present(fromURL()); }
   addEventListener("popstate", restore);
@@ -127,7 +134,9 @@
   addEventListener("message", e => {
     const frame = frames[current];
     if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
-    if (e.data === "reader:edge") go(current === "daily" ? "home" : "research");
+    if (e.data === "reader:edge" || e.data === "reader:edge:keyboard") {
+      go(current === "daily" ? "home" : "research", undefined, e.data === "reader:edge:keyboard");
+    }
     if (e.data === "reader:archive") go(archiveOf(current));
 
   });
@@ -136,7 +145,10 @@
     if (!panel) continue;
     let start;
     panel.addEventListener("pointerdown", e => {
-      if (e.isPrimary && e.button === 0) start = [e.clientX, e.clientY, e.pointerId];
+      // On the homepage, mouse drags select prose rather than turning the page.
+      if (e.isPrimary && e.button === 0 && (id !== "home" || e.pointerType === "touch")) {
+        start = [e.clientX, e.clientY, e.pointerId];
+      }
     });
     panel.addEventListener("pointercancel", () => { start = null; });
     panel.addEventListener("pointerup", e => {
@@ -154,7 +166,7 @@
     if (current === "home") next = {ArrowLeft:"research", ArrowRight:"daily"}[e.key];
     if (current === "research") next = {ArrowRight:"home", Escape:"home"}[e.key];
     if (current.endsWith("-archive") && e.key === "Escape") next = current === "daily-archive" ? "home" : "research";
-    if (next) { e.preventDefault(); go(next); }
+    if (next) { e.preventDefault(); go(next, undefined, true); }
   });
   root.classList.add("site-enhanced");
   present(fromURL(), false);

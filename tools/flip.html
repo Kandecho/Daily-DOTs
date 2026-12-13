@@ -28,8 +28,8 @@
   var fromArticle = at;
   function cur() { return deck.clientWidth ? Math.round(deck.scrollLeft / deck.clientWidth) : at; }
   function send(value) { parent.postMessage(value, location.origin); }
-  function returnFromCover() {
-    if (embedded) send("reader:edge");
+  function returnFromCover(keyboard = false) {
+    if (embedded) send(keyboard ? "reader:edge:keyboard" : "reader:edge");
     else location.assign(edgeHref);
   }
   function storePage() {
@@ -115,7 +115,7 @@
     if (e.target?.closest?.("input,textarea,select,[contenteditable],.table")) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
-      if (e.key === "ArrowLeft" && (embedded || edgeHref) && at === 0) returnFromCover();
+      if (e.key === "ArrowLeft" && (embedded || edgeHref) && at === 0) returnFromCover(true);
       else go(at + (e.key === "ArrowRight" ? 1 : -1), true);
     }
   });

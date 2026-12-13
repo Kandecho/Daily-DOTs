@@ -40,7 +40,10 @@ def drafts(root):
         meta = json.loads(front[1])
         if not isinstance(meta, dict) or meta.get("issue_date") != date:
             raise ValueError(f"{date} 原稿 issue_date 与期目录不一致")
-        found.append({"date": date, "draft": draft})
+        note = meta.get("homepage_note", "")
+        if not isinstance(note, str):
+            raise ValueError(f"{date} homepage_note 必须是纯文本字符串")
+        found.append({"date": date, "draft": draft, "homepage_note": note.strip()})
     if not found:
         raise ValueError("editions/ 中没有可发布的完整期次")
     return found
@@ -63,7 +66,7 @@ def editions(root, html_root=None):
         match = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日", title[1]) if title else None
         if not match or dt.date(*map(int, match.groups())).isoformat() != date:
             raise ValueError(f"{date} HTML 标题日期与期目录不一致")
-        found.append({"date": date, "html": html.relative_to(html_root).as_posix()})
+        found.append({**issue, "html": html.relative_to(html_root).as_posix()})
     return found
 
 
@@ -96,10 +99,15 @@ def render(issues, weekly=()):
 
     latest = url(issues[0]["html"])
     home_link = link("home", "#home", "回到首页")
-    home_research = link("research", "#research", "← 研究目录") if weekly else ""
+    home_research = link("research", "#research", "← 右滑进研究目录") if weekly else ""
+    note = issues[0].get("homepage_note", "")
+    editorial = (f'<article class="cover-note"><h2>今日之跋</h2><p>{escape(note)}</p></article>'
+                 if note else "")
     home = surface("home", masthead(SUBTITLE, ""),
+                   f'<div class="cover-content">{editorial}<div class="cover-illustration"></div></div>'
                    f'<nav class="cover-links" aria-label="两侧入口">{home_research}'
-                   f'{link("daily", latest, "当期日刊 →")}</nav>')
+                   f'{link("daily", latest, "左滑读当期日刊 →")}</nav>')
+
     def reader(id, issue, archive_id, archive_label, label):
         return (f'<section data-panel id="{id}"><div class="frame-fallback face-in">'
                 f'<nav class="face-exits" aria-label="返回导航">{link(archive_id, "#" + archive_id, archive_label)}</nav>'
