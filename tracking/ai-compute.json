@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "order": 10,
+  "title": "AI 算力与资本开支",
+  "kind": "事件",
+  "summary": "融资、基础设施合同和已经能用的算力是三件事。招股书能交代融资条款和合同承诺，训练报告能说明特定集群实际承担过什么任务。两类材料放在一起读，才不容易把未来承诺当成已经交付。",
+  "updates": [
+    {
+      "id": "anthropic-prospectus",
+      "date": "2026-11-19",
+      "title": "Anthropic 最终招股书披露发行定价和合同承诺",
+      "body": "提交给美国证监会的正式招股书列出每股 83 美元的公开发行价，也披露了合同承诺。前者是融资条款，后者涉及未来履约；两者都不是已经交付多少算力的证据。",
+      "sources": [
+        {"label": "美国证监会：Anthropic 最终招股书", "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm"}
+      ]
+    },
+    {
+      "id": "xing4-training",
+      "date": "2026-11-17",
+      "title": "Xing 4 技术报告公开训练集群的实际用途",
+      "body": "Xingchen AGI Lab 在 11 月 17 日提交报告，之后又有修订。报告介绍团队怎样在昇腾芯片和 MindSpore 框架上训练模型。这给出了集群实际用于训练的一个实例，但不说明它的成本、可供租用的算力或未来交付规模。",
+      "sources": [
+        {"label": "Xingchen AGI Lab：Xing 4 技术报告及版本记录", "url": "https://arxiv.org/abs/2611.22115"}
+      ]
+    }
+  ]
+}

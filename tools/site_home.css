@@ -40,3 +40,15 @@
 .site-enhanced [data-panel] iframe { display:block; border:0; width:100%; height:100%; }
 .site-enhanced iframe.frame-loading { position:absolute; inset:0; visibility:hidden; }
 .frame-fallback > a { align-self:start; padding:.5rem 0; }
+
+.site-shell .tracking-row { align-items:start; }
+.tracking-kind { padding-top:.25rem; flex:0 0 2.5em; }
+.tracking-label { flex:1; min-width:0; overflow-wrap:anywhere; }
+.tracking-preview { display:block; margin-top:.2rem; color:var(--ink-2); font-size:14px; }
+.tracking-badge { color:var(--accent); border:1px solid currentColor; border-radius:4px;
+  padding:.12em .4em; font-size:12px; white-space:nowrap; margin-top:.22em; }
+.site-shell.tracking-detail { background:var(--reading-paper); }
+.tracking-summary,.tracking-entry { padding:1rem 0; line-height:1.75; }
+.tracking-entry { border-top:1px solid var(--rule); }
+.tracking-entry time { font-size:.85em; color:var(--ink-2); }
+.tracking-entry ul { padding-inline-start:1.4em; }
