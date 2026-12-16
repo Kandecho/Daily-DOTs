@@ -45,7 +45,7 @@ class ResearchTests(unittest.TestCase):
         archive = re.search(r'<section id="research-archive" data-panel>.*?</section>', text, re.S)[0]
         self.assertNotIn('回到首页', module)
         self.assertIn('class="archive-up"', archive)
-        self.assertIn('href="#research">回到研究目录</a>', archive)
+        self.assertIn('href="#research">回到追踪</a>', archive)
         self.assertNotIn('字体试排', text)
         self.assertNotIn('<iframe src=', text, "最新一期不应阻塞首页加载")
 

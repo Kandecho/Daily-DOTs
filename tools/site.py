@@ -70,7 +70,7 @@ def editions(root, html_root=None):
     return found
 
 
-def render(issues, weekly=()):
+def render(issues, weekly=(), cards=()):
     """Stable issue links, progressively enhanced into the three-face site."""
     import research
 
@@ -99,7 +99,7 @@ def render(issues, weekly=()):
 
     latest = url(issues[0]["html"])
     home_link = link("home", "#home", "回到首页")
-    home_research = link("research", "#research", "← 右滑进研究目录") if weekly else ""
+    home_research = link("research", "#research", "← 右滑进追踪") if weekly or cards else ""
     note = issues[0].get("homepage_note", "")
     editorial = (f'<article class="cover-note"><h2>今日之跋</h2><p>{escape(note)}</p></article>'
                  if note else "")
@@ -119,22 +119,43 @@ def render(issues, weekly=()):
                    for i, issue in enumerate(issues))
     daily_archive = surface("daily-archive", masthead("往期日刊", f"{len(issues)} 期", suffix="-daily-archive"),
                             f'<nav class="issues" aria-label="各期日刊">{rows}</nav>', home_link)
-    research_faces = ""
+    as_of = issues[0]["date"]
+    tracked = []
+
+    def tracking_row(title, kind, href, new_title=None, panel=None, detail=None):
+        go = f' data-panel-link="{panel}"' if panel else ""
+        mark = '<span class="tracking-badge">有更新</span>' if new_title else ""
+        preview = f'<span class="tracking-preview">{escape(detail or new_title)}</span>' if detail or new_title else ""
+        return (f'<a class="issue tracking-row" href="{href}"{go}>'
+                f'<span class="w tracking-kind">{kind}</span><span class="tracking-label">'
+                f'<span class="d">{escape(title)}</span>{preview}</span>{mark}</a>')
+
+    for card in cards:
+        current = next((item for item in card["updates"]
+                        if item.get("recorded_on", item["date"]) == as_of), None)
+        href = url(card["html"]) + (f'#{current["id"]}' if current else "")
+        tracked.append((bool(current), tracking_row(card["title"], card["kind"], href,
+                                                       current["title"] if current else None)))
     if weekly:
-        week = url(weekly[0]["html"])
-        module = (f'<a class="issue" data-panel-link="weekly" href="{week}">'
-                  f'<span class="d">{research.SUBTITLE}</span>'
-                  f'<time class="w" datetime="{weekly[0]["date"]}">{cn_date(weekly[0]["date"], False)}更新</time></a>')
-        modules = surface("research", masthead("研究目录", "", suffix="-research"),
-                          f'<nav class="issues" aria-label="研究模块">{module}</nav>')
+        is_new = weekly[0]["date"] == as_of
+        label = cn_date(weekly[0]["date"], False) + "刊"
+        tracked.append((is_new, tracking_row(research.SUBTITLE, "周报",
+                                           url(weekly[0]["html"]), label if is_new else None, "weekly", label)))
+    tracked.sort(key=lambda item: not item[0])
+    research_faces = ""
+    if tracked:
+        tracked_rows = "".join(row for _, row in tracked)
+        research_faces = surface("research", masthead("追踪", "", name="Tracking", suffix="-research"),
+                                 f'<nav class="issues" aria-label="追踪目录">{tracked_rows}</nav>')
+    if weekly:
         weekly_reader = reader("weekly", weekly[0], "research-archive", "往期周报", "单独打开周报")
         week_rows = "".join(row(issue, "研究周报", panel="weekly" if i == 0 else None)
                             for i, issue in enumerate(weekly))
         weekly_archive = surface("research-archive",
                                  masthead(research.SUBTITLE, "往期", name=research.NAME, suffix="-research-archive"),
                                  f'<nav class="issues" aria-label="各期研究周报">{week_rows}</nav>',
-                                 link("research", "#research", "回到研究目录"))
-        research_faces = modules + weekly_reader + weekly_archive
+                                 link("research", "#research", "回到追踪"))
+        research_faces += weekly_reader + weekly_archive
 
     return f'''<!doctype html>
 <html lang="zh-CN">
@@ -158,17 +179,19 @@ def build_all(root, font_dir):
     """Only promote a complete site; internal reports never enter _site."""
     import daily
     import research
+    import tracking
     from fetch_fonts import verify_fonts
 
     fonts = font_directory(font_dir)
     verify_fonts(fonts)
     issues = drafts(root)
     weekly = list(research.drafts(root))
+    cards = tracking.drafts(root)
     output = root / "_site"
     # _site is disposable, but never remove unexpected local data or follow links.
     for path in [output, *output.rglob("*")]:
         if path.is_symlink() or (path.is_file() and not re.fullmatch(
-                r"index\.html|editions/(\d{4}-\d{2}-\d{2})/全球晚间新闻_\1_翻页\.html|research/\d{4}-\d{2}-\d{2}/index\.html",
+                r"index\.html|editions/(\d{4}-\d{2}-\d{2})/全球晚间新闻_\1_翻页\.html|research/\d{4}-\d{2}-\d{2}/index\.html|tracking/[a-z0-9]+(?:-[a-z0-9]+)*/index\.html",
                 path.relative_to(output).as_posix())):
             raise ValueError(f"_site 含非生成文件，拒绝替换：{path}")
     with tempfile.TemporaryDirectory(prefix=".site-", dir=root) as tmp:
@@ -183,7 +206,8 @@ def build_all(root, font_dir):
                 raise ValueError(f"{date} 构建或成品检查失败（退出码 {rc}），不更新 _site")
         checked = editions(root, staged)
         research.build(weekly, staged, fonts)
-        text, _ = embed(render(checked, weekly), fonts)
+        tracking.build(cards, staged, fonts)
+        text, _ = embed(render(checked, weekly, cards), fonts)
         (staged / "index.html").write_text(text, encoding="utf-8", newline="\n")
         previous = work / "previous"
         if output.exists():
@@ -194,7 +218,7 @@ def build_all(root, font_dir):
             if previous.exists():
                 previous.rename(output)
             raise
-    print(f"站点已生成：{output}；日刊 {len(issues)} 期，周报 {len(weekly)} 期。未执行 Git 或网站发布。")
+    print(f"站点已生成：{output}；日刊 {len(issues)} 期，周报 {len(weekly)} 期，追踪 {len(cards)} 张。未执行 Git 或网站发布。")
     return 0
 
 
