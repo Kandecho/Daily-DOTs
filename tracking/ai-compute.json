@@ -6,6 +6,26 @@
   "summary": "融资、基础设施合同和已经能用的算力是三件事。招股书能交代融资条款和合同承诺，训练报告能说明特定集群实际承担过什么任务。两类材料放在一起读，才不容易把未来承诺当成已经交付。",
   "updates": [
     {
+      "id": "iren-ercot-base-load",
+      "date": "2026-12-18",
+      "title": "IREN 披露 Roscoe 项目的得州电网接入分类",
+      "body": "IREN 说，公用事业合作方已确认其四个项目归入 ERCOT 首批大负荷接入审查的 Base Load 类别。此前公司披露的是 Sweetwater 两个项目合计 2 吉瓦的有条件纳入，这次确认结果也点名了 Roscoe 的 600 兆瓦。公布的 3.2 吉瓦合计包含已经运行的 Childress 园区，反映的是项目分类，不是新增供电，也不表示 Roscoe 已送电。",
+      "sources": [
+        {
+          "label": "IREN：四个项目的分类结果",
+          "url": "https://iren.gcs-web.com/static-files/aeb3649c-c09b-4d94-a319-1707f1143354#page=1"
+        },
+        {
+          "label": "IREN 早先提交给 SEC 的业绩报告：Sweetwater 有条件纳入",
+          "url": "https://www.sec.gov/Archives/edgar/data/1878848/000187884826000065/irenreportsq1-fy27result.htm"
+        },
+        {
+          "label": "ERCOT 审核报告：分类与项目成熟度",
+          "url": "https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf#page=4"
+        }
+      ]
+    },
+    {
       "id": "kilby-air-permits",
       "date": "2026-12-16",
       "recorded_on": "2026-12-17",

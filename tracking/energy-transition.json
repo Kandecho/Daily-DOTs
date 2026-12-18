@@ -6,12 +6,35 @@
   "summary": "看新能源扩张，最好分开读三件事：哪些项目已经投运，哪些规则会影响下一批项目的收益，还有哪些只是产业目标。装机、竞价电量和产业规模不是同一种进度。",
   "updates": [
     {
+      "id": "greater-changhua-2b-4-operation",
+      "date": "2026-12-18",
+      "title": "大彰化 2b、4 海上风场进入商业运营",
+      "body": "沃旭能源 18 日宣布，合计装机 920 兆瓦的大彰化 2b 和 4 风场已进入商业运营。9 月的完工仪式举行时，项目仍在做最后的调试；这次确认的是从建设和调试转入长期运营。项目早在 2020 年就与台积电签了购电协议。920 兆瓦是装机容量，不是实际发电量。",
+      "sources": [
+        {
+          "label": "沃旭能源：确认商业运营",
+          "url": "https://orsted.com/en/media/news/2026/12/greater-changhua-2b-and-4-offshore-wind-farms-ente-1535842111"
+        },
+        {
+          "label": "沃旭能源：9 月完工仪式与未完成的调试",
+          "url": "https://orsted.com/en/media/news/2026/09/orsted-hosts-completion-ceremony-for-920-mw-greate-15125521"
+        },
+        {
+          "label": "沃旭能源：台积电购电协议",
+          "url": "https://orsted.com/en/media/news/2024/12/orsted-brings-in-cathay-life-insurance-as-investor-1417769811"
+        }
+      ]
+    },
+    {
       "id": "guizhou-auction",
       "date": "2026-12-02",
       "title": "贵州公布 2027 年风电和光伏机制电量竞价规模",
       "body": "可参与机制电价竞价的电量规模共 111 亿千瓦时，其中风电 73 亿、光伏 38 亿。这是竞价安排，不是实际新增的发电量，也不是最终竞价结果。",
       "sources": [
-        {"label": "安顺新闻网：竞价通知及分类规模", "url": "https://www.gzastv.cn/web/s/content_152595.shtml"}
+        {
+          "label": "安顺新闻网：竞价通知及分类规模",
+          "url": "https://www.gzastv.cn/web/s/content_152595.shtml"
+        }
       ]
     },
     {
@@ -20,7 +43,10 @@
       "title": "北京把新型储能列入千亿级产业集群目标",
       "body": "北京市公开了绿色低碳产业实施方案，提出培育新型储能产业集群，并列出液流电池、钠离子电池等研发和试验方向。这是到 2030 年的目标，不是已经形成的产业规模。",
       "sources": [
-        {"label": "北京市政府：绿色低碳产业发展实施方案", "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261202_4963314.html"}
+        {
+          "label": "北京市政府：绿色低碳产业发展实施方案",
+          "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202612/t20261202_4963314.html"
+        }
       ]
     },
     {
@@ -29,7 +55,10 @@
       "title": "贵州安龙两座光伏电站全容量投运",
       "body": "据行业媒体报道，两座各 200 兆瓦的电站于 11 月 28 日全容量建成投产。这里记录的是已经投运的装机容量，不是电站累计发了多少电。",
       "sources": [
-        {"label": "SEMI 大半导体产业网：安龙项目投产报道", "url": "https://www.semi.org.cn/news_details.html?id=10285"}
+        {
+          "label": "SEMI 大半导体产业网：安龙项目投产报道",
+          "url": "https://www.semi.org.cn/news_details.html?id=10285"
+        }
       ]
     }
   ]
