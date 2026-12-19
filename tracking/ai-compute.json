@@ -6,6 +6,23 @@
   "summary": "融资、基础设施合同和已经能用的算力是三件事。招股书能交代融资条款和合同承诺，训练报告能说明特定集群实际承担过什么任务。两类材料放在一起读，才不容易把未来承诺当成已经交付。",
   "updates": [
     {
+      "id": "ercot-december-supply-only",
+      "date": "2026-12-18",
+      "recorded_on": "2026-12-19",
+      "title": "得州十二月电力展望只更新供给侧",
+      "body": "得州监管机构批准 ERCOT 不出十二月的供需与备用容量报告。ERCOT 在 12 月 18 日发布了替代资料，只更新发电资源容量，没有给出新的长期用电需求或备用裕度估算。ERCOT 说，要等首批大型用电项目的负荷预测定稿，长期需求预测才会在 2027 年初出炉。",
+      "sources": [
+        {
+          "label": "ERCOT：替代发布及原因",
+          "url": "https://www.ercot.com/services/comm/mkt_notices/M-D121826-01"
+        },
+        {
+          "label": "ERCOT：发电资源容量资料目录",
+          "url": "https://www.ercot.com/gridinfo/resource#resource-adequacy-assessments"
+        }
+      ]
+    },
+    {
       "id": "iren-ercot-base-load",
       "date": "2026-12-18",
       "title": "IREN 披露 Roscoe 项目的得州电网接入分类",
