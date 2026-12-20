@@ -6,6 +6,23 @@
   "summary": "融资、基础设施合同和已经能用的算力是三件事。招股书能交代融资条款和合同承诺，训练报告能说明特定集群实际承担过什么任务。两类材料放在一起读，才不容易把未来承诺当成已经交付。",
   "updates": [
     {
+      "id": "ercot-resumes-qualified-energization-requests",
+      "date": "2026-12-18",
+      "recorded_on": "2026-12-20",
+      "title": "ERCOT 恢复处理部分大型用电项目的送电申请",
+      "body": "ERCOT 在 12 月 18 日发出通知，恢复处理通过首批大型负荷资格核验、无需进一步研究且已满足首次送电条件的项目申请。自八月暂停审批以来，符合这三项条件的项目可以重新走常规申请流程，仍须取得 ERCOT 书面同意。恢复受理不等于任何具体数据中心已经获准送电或已经用上电。",
+      "sources": [
+        {
+          "label": "ERCOT：恢复处理申请的条件与流程",
+          "url": "https://www.ercot.com/services/comm/mkt_notices/M-E121826-01"
+        },
+        {
+          "label": "ERCOT：首批大型负荷核验与此前暂停",
+          "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data"
+        }
+      ]
+    },
+    {
       "id": "ercot-december-supply-only",
       "date": "2026-12-18",
       "recorded_on": "2026-12-19",
