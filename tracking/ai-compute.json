@@ -6,6 +6,23 @@
   "summary": "融资、基础设施合同和已经能用的算力是三件事。招股书能交代融资条款和合同承诺，训练报告能说明特定集群实际承担过什么任务。两类材料放在一起读，才不容易把未来承诺当成已经交付。",
   "updates": [
     {
+      "id": "beaver-valley-amazon-existing-and-proposed-nuclear",
+      "date": "2026-12-21",
+      "recorded_on": "2026-12-22",
+      "title": "亚马逊同时签下既有核电购电约与新核电开发协议",
+      "body": "Vistra 12 月 21 日披露，亚马逊签下为期 20 年的 Beaver Valley 核电站购电协议，涉及既有的 1,872 兆瓦容量，明年 1 月开始履约，到 2029 年初达到约定规模。另有一份开发资金协议，与 X-energy 一起评估在同一地点增建 960 兆瓦小型模块化反应堆的可行性。后一项目尚未作出最终投资决定。两份协议分别对应既有供给和拟新增供给，不能把它们相加为已经新增的算力供电。",
+      "sources": [
+        {
+          "label": "Vistra：8-K 披露两份协议",
+          "url": "https://investor.vistracorp.com/sec-filings/all-sec-filings/content/0001140361-26-048913/ef20088225_8k.htm"
+        },
+        {
+          "label": "Vistra：联合开发与购电协议说明",
+          "url": "https://investor.vistracorp.com/sec-filings/all-sec-filings/content/0001140361-26-048913/ef20088225_ex99-1.htm"
+        }
+      ]
+    },
+    {
       "id": "ercot-resumes-qualified-energization-requests",
       "date": "2026-12-18",
       "recorded_on": "2026-12-20",

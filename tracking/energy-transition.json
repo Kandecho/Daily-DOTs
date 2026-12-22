@@ -6,6 +6,18 @@
   "summary": "看新能源扩张，最好分开读三件事：哪些项目已经投运，哪些规则会影响下一批项目的收益，还有哪些只是产业目标。装机、竞价电量和产业规模不是同一种进度。",
   "updates": [
     {
+      "id": "maharashtra-distributed-bess-commissioning",
+      "date": "2026-12-22",
+      "title": "马哈拉施特拉邦分布式电池储能项目累计投运 1.37 吉瓦时",
+      "body": "Pace Digitek 22 日在印度证券交易所披露，为马哈拉施特拉邦配电公司 MSEDCL 建设的分布式电池储能项目，已投运的储能容量合计达到 1.37 吉瓦时。它反映配电网络中的实际储能部署，而非设备工厂的产能或项目订单规模。披露没有给出这批系统的总放电功率或实际调度电量。",
+      "sources": [
+        {
+          "label": "Pace Digitek：12 月 22 日交易所公告",
+          "url": "https://nsearchives.nseindia.in/corporate/PACE_22122026150045_Intimation-MSEDCL_Update.pdf"
+        }
+      ]
+    },
+    {
       "id": "greater-changhua-2b-4-operation",
       "date": "2026-12-18",
       "title": "大彰化 2b、4 海上风场进入商业运营",
