@@ -6,6 +6,23 @@
   "summary": "看新能源扩张，最好分开读三件事：哪些项目已经投运，哪些规则会影响下一批项目的收益，还有哪些只是产业目标。装机、竞价电量和产业规模不是同一种进度。",
   "updates": [
     {
+      "id": "buciumi-merchant-battery-financial-close",
+      "date": "2026-12-22",
+      "recorded_on": "2026-12-23",
+      "title": "罗马尼亚 Buciumi 独立储能项目完成融资",
+      "body": "Scatec 于奥斯陆当地时间 12 月 22 日 17:27 披露，罗马尼亚 Buciumi 项目已完成融资并启动建设，额定功率 88 兆瓦、储能量 176 兆瓦时。项目预计投资 5,200 万欧元，欧洲复兴开发银行提供 2,340 万欧元项目贷款，并由欧盟 InvestEU 机制提供第一损失担保；商业收入计划来自辅助服务和日前、日内电力市场套利。预计 2028 年下半年商业运营。它显示独立储能进入建设阶段的一个商业路径，并非已经投运的容量。",
+      "sources": [
+        {
+          "label": "Scatec：交易所披露、收入模式与融资条件",
+          "url": "https://www.scatec.com/en/?p=8986"
+        },
+        {
+          "label": "EBRD：Buciumi 项目",
+          "url": "https://www.ebrd.com/home/work-with-us/projects/psd/57514.html"
+        }
+      ]
+    },
+    {
       "id": "maharashtra-distributed-bess-commissioning",
       "date": "2026-12-22",
       "title": "马哈拉施特拉邦分布式电池储能项目累计投运 1.37 吉瓦时",

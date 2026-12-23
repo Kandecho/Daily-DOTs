@@ -6,6 +6,23 @@
   "summary": "融资、基础设施合同和已经能用的算力是三件事。招股书能交代融资条款和合同承诺，训练报告能说明特定集群实际承担过什么任务。两类材料放在一起读，才不容易把未来承诺当成已经交付。",
   "updates": [
     {
+      "id": "vineland-dataone-air-permit-settlement",
+      "date": "2026-12-21",
+      "recorded_on": "2026-12-23",
+      "title": "新泽西州要求 DataOne 数据中心退出无证燃气发电",
+      "body": "新泽西州 12 月 21 日披露，DataOne 位于 Vineland 的数据中心因未取得必要许可就运行燃气发电机，与州环保部门达成约 200 万美元的行政和解（罚款及当地环境治理资金）。按环保部门公布的条件，尚在现场的 58 台机组中 16 台须于 2027 年 1 月 1 日前停运，全部须在 4 月 16 日前停运并移除；公司正安装燃料电池，拟作为主要供电来源。和解与期限已经明确，替代供电实际完成仍待核实。自备电源也受当地许可及执行条件约束。",
+      "sources": [
+        {
+          "label": "新泽西州环保部门：和解及停运条件",
+          "url": "https://dep.nj.gov/newsrel/26_0058/"
+        },
+        {
+          "label": "新泽西州州长办公室：行政和解",
+          "url": "https://www.nj.gov/governor/news/2026/approved/20261221b.shtml"
+        }
+      ]
+    },
+    {
       "id": "beaver-valley-amazon-existing-and-proposed-nuclear",
       "date": "2026-12-21",
       "recorded_on": "2026-12-22",
