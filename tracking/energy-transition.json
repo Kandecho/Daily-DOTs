@@ -6,6 +6,19 @@
   "summary": "看新能源扩张，最好分开读三件事：哪些项目已经投运，哪些规则会影响下一批项目的收益，还有哪些只是产业目标。装机、竞价电量和产业规模不是同一种进度。",
   "updates": [
     {
+      "id": "eskom-ndb-battery-loan-disbursement",
+      "date": "2026-12-23",
+      "recorded_on": "2026-12-24",
+      "title": "新开发银行开始向南非 Eskom 储能项目拨付贷款",
+      "body": "新开发银行 12 月 23 日宣布，已开始拨付向 Eskom 提供的 14 亿兰特贷款。项目涉及南非四个省的配电变电站及邻近地区，规划建设合计 360 兆瓦、约 1,440 兆瓦时的分布式电池储能，并由世界银行、非洲开发银行和 Eskom 共同出资。资金开始拨付是从签约到实施的进展，公告未披露已拨付金额，也不等于所有储能设施已经投运。",
+      "sources": [
+        {
+          "label": "新开发银行：贷款拨付与项目范围",
+          "url": "https://www.ndb.int/news/new-development-banks-financing-supports-battery-energy-storage-project-in-south-africa/"
+        }
+      ]
+    },
+    {
       "id": "buciumi-merchant-battery-financial-close",
       "date": "2026-12-22",
       "recorded_on": "2026-12-23",
