@@ -58,6 +58,9 @@
       var target = i ? pages[i].querySelector("h2") :
         pages[0].querySelector('.ov a[href="#p' + fromArticle + '"]') || pages[0].querySelector("h1");
       target?.focus({preventScroll:i !== 0});
+    } else if (reset && !i && fromArticle) {
+      pages[0].querySelector('.ov a[href="#p' + fromArticle + '"]')
+        ?.scrollIntoView({block:"nearest", inline:"nearest"});
     }
     if (save) storePage();
   }
@@ -100,14 +103,14 @@
       dragged = true;
       setTimeout(function () { dragged = false; }, 0);
       if (page === 0 && dx > 0) returnFromCover();
-      else go(page - Math.sign(dx), true);
+      else go(page - Math.sign(dx));
     });
     document.addEventListener("click", function (e) {
       if (dragged && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       var a = e.target.closest && e.target.closest('.to-archive, .to-home');
       if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      send("reader:archive");
+      send(e.detail === 0 ? "reader:archive:keyboard" : "reader:archive");
     }, true);
   }
   addEventListener("keydown", function (e) {
@@ -123,7 +126,7 @@
     var a = e.target.closest?.('a[href^="#p"]');
     if (!a || e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     e.preventDefault();
-    go(+a.getAttribute("href").slice(2), true);
+    go(+a.getAttribute("href").slice(2), e.detail === 0);
   });
   function settle() {
     var i = cur();

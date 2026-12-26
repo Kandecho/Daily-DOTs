@@ -34,17 +34,21 @@
     url.hash = state.id;
     return url;
   }
-  function addReader(panel, state) {
+  const status = document.getElementById("reader-status");
+  let pending;
+  function matches(frame, state) {
+    return frame && !frame.hidden && frame.dataset.issue === state.issue &&
+      +frame.dataset.page === state.page;
+  }
+  function prepareReader(panel, state, ready) {
     const fallback = panel.querySelector("a[data-reader-src]");
-    if (!fallback) return;
-    const previous = frames[panel.id];
-    if (previous?.dataset.issue === state.issue && +previous.dataset.page === state.page &&
-        !previous.hidden) return;
-    previous?.remove();
+    frames[panel.id]?.remove();
     const box = fallback.closest(".frame-fallback");
     if (!fallback.hasAttribute("data-latest")) fallback.dataset.latest = fallback.href;
-    fallback.href = state.href;
-    box.hidden = false;
+    const src = new URL(state.href, location.href);
+    if (state.page) src.hash = "p" + state.page;
+    fallback.href = src;
+    box.hidden = true;
     const frame = document.createElement("iframe");
     frame.classList.add("frame-loading");
     frame.dataset.reader = panel.id;
@@ -53,51 +57,81 @@
     frame.title = fallback.textContent.trim();
     frame.addEventListener("readerpage", event => {
       const page = event.detail;
-      if (panel.id !== current || frames[panel.id] !== frame || !Number.isInteger(page) || page < 0) return;
+      if (panel.id !== current || frames[panel.id] !== frame || pending || !Number.isInteger(page) || page < 0) return;
       frame.dataset.page = page;
       history.replaceState(history.state, "", stateURL(route(current, frame.dataset.issue, page)));
     });
-    frame.addEventListener("load", () => {
-      if (frames[panel.id] !== frame) return;
-      if (!frame.contentDocument?.getElementById("deck")) {
-        frame.hidden = true;
-        box.hidden = false;
-        return;
+
+    // Keep the last readable surface on screen. The two links are an error exit,
+    // never a placeholder or a focus target while the issue downloads.
+    const hint = setTimeout(() => {
+      status.textContent = panel.id === "daily" ? "正在打开日刊…" : "正在打开周报…";
+      status.hidden = false;
+    }, 250);
+    // A large offline issue can take time on mobile. Keep downloading even if slow.
+    const slow = setTimeout(() => {
+      const link = document.createElement("a");
+      link.href = fallback.href;
+      link.textContent = frame.title;
+      status.textContent = "加载较慢，";
+      status.append(link);
+    }, 8000);
+    function finish(ok, cancelled = false) {
+      if (pending?.frame !== frame) return;
+      clearTimeout(hint);
+      clearTimeout(slow);
+      status.hidden = true;
+      pending = null;
+      if (ok) {
+        frame.classList.remove("frame-loading");
+      } else {
+        delete frames[panel.id];
+        frame.remove();
+        box.hidden = cancelled;
       }
-      const focusInside = box.contains(document.activeElement);
-      frame.classList.remove("frame-loading");
-      box.hidden = true;
-      if (panel.id === current && focusInside) {
-        frame.contentDocument.querySelector(state.page ? "#p" + state.page + " h2" : "#p0 h1")
-          ?.focus({preventScroll:true});
-      }
-    });
-    const src = new URL(state.href, location.href);
-    if (state.page) src.hash = "p" + state.page;
-    fallback.href = src;
+      if (!cancelled) ready();
+    }
+    pending = {frame, cancel: () => finish(false, true)};
+    frame.addEventListener("load", () => finish(!!frame.contentDocument?.getElementById("deck")), {once:true});
+    frame.addEventListener("error", () => finish(false), {once:true});
     frame.src = src;
     frames[panel.id] = frame;
     panel.prepend(frame);
   }
   function present(state, animate = true, keyboard = false) {
-    const id = state.id;
+    const id = state.id, next = byId(id);
+    if (pending?.frame === frames[id] && matches(frames[id], state)) return;
+    pending?.cancel();
     if (id === current && !state.issue) return;
+    if (state.issue && !matches(frames[id], state)) {
+      if (!current) panels.forEach(panel => { panel.hidden = true; });
+      prepareReader(next, state, () => show(next, animate, keyboard));
+    } else {
+      show(next, animate, keyboard);
+    }
+  }
+  function show(next, animate, keyboard) {
+    const id = next.id, prev = byId(current);
     if (transition) { transition.forEach(a => a.cancel()); transition = null; }
-    const next = byId(id), prev = byId(current);
     const side = current === "home" ? homeSides[id] : id === "home" ? -homeSides[current] : 0;
     current = id;
-    addReader(next, state);
     panels.forEach(panel => {
       panel.inert = panel !== next;
       panel.hidden = panel !== next;
     });
-    const focus = frames[id] && !frames[id].hidden && !frames[id].classList.contains("frame-loading") ? frames[id] :
-      next.querySelector("h1, .frame-fallback a");
-    if (id !== "home" || keyboard) {
-      focus?.focus({preventScroll:true});
-    } else if (prev) {
-      // Hiding a focused iframe does not return keyboard input to the shell.
-      // Focus the surface on return without putting a ring around the masthead.
+    const frame = frames[id];
+    if (frame) {
+      // Give arrow keys to the reader without focusing a heading on touch entry.
+      if (keyboard) {
+        const page = +frame.dataset.page;
+        frame.contentDocument.querySelector(page ? "#p" + page + " h2" : "#p0 h1")
+          ?.focus({preventScroll:true});
+      } else {
+        frame.contentWindow.focus();
+      }
+    } else if (keyboard) {
+      next.querySelector("h1, .frame-fallback a")?.focus({preventScroll:true});
+    } else if (prev || id !== "home") {
       next.tabIndex = -1;
       next.focus({preventScroll:true});
     }
@@ -117,8 +151,10 @@
   function go(id, date, keyboard = false) {
     if (!byId(id)) return;
     const state = route(id, date);
-    if (id === current && state.issue === frames[id]?.dataset.issue && !+frames[id]?.dataset.page) return;
-    history.pushState(null, "", stateURL(state));
+    if (pending?.frame === frames[id] && matches(frames[id], state)) return;
+    if (!pending && id === current && (!state.issue || matches(frames[id], state))) return;
+    if (pending) history.replaceState(null, "", stateURL(state));
+    else history.pushState(null, "", stateURL(state));
     present(state, true, keyboard);
   }
   document.addEventListener("click", e => {
@@ -137,7 +173,9 @@
     if (e.data === "reader:edge" || e.data === "reader:edge:keyboard") {
       go(current === "daily" ? "home" : "research", undefined, e.data === "reader:edge:keyboard");
     }
-    if (e.data === "reader:archive") go(archiveOf(current));
+    if (e.data === "reader:archive" || e.data === "reader:archive:keyboard") {
+      go(archiveOf(current), undefined, e.data === "reader:archive:keyboard");
+    }
 
   });
   for (const id of ["home", "research"]) {
@@ -150,6 +188,14 @@
         start = [e.clientX, e.clientY, e.pointerId];
       }
     });
+    // A fast horizontal fling can consume the next tap in the newly opened reader.
+    // Cancel only a horizontal shell gesture, leaving vertical scrolling and taps alone.
+    panel.addEventListener("touchmove", e => {
+      if (!start || !e.cancelable || e.touches.length !== 1) return;
+      const dx = Math.abs(e.touches[0].clientX - start[0]);
+      const dy = Math.abs(e.touches[0].clientY - start[1]);
+      if (dx >= 8 && dx >= 1.35 * dy) e.preventDefault();
+    }, {passive:false});
     panel.addEventListener("pointercancel", () => { start = null; });
     panel.addEventListener("pointerup", e => {
       if (!start || start[2] !== e.pointerId) return;

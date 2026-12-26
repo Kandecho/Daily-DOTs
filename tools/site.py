@@ -169,6 +169,7 @@ def render(issues, weekly=(), cards=()):
 </head>
 <body class="site-shell">
 <main id="site-deck">{home}{daily}{daily_archive}{research_faces}</main>
+<div id="reader-status" role="status" hidden></div>
 <script>{navigation}</script>
 </body>
 </html>

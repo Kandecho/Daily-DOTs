@@ -5,7 +5,7 @@ const html = fs.readFileSync(path.join(__dirname, '../tools/flip.html'), 'utf8')
 const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('getElementById("deck")'));
 const listeners={}, win={}, scroll={}, states=[];
 let focus=null;
-const target = key => ({focus: () => {focus=key;}});
+const target = key => ({focus: () => {focus=key;}, scrollIntoView() {}});
 const reading = Array.from({length:7}, () => ({scrollTop:80}));
 const pages = Array.from({length:7}, (_,i) => ({
   scrollTop:80, inert:false, classList:{contains:()=>false},
@@ -23,9 +23,9 @@ vm.runInNewContext(script,{
   addEventListener:(n,fn)=>{win[n]=fn;}, requestAnimationFrame:fn=>fn(), matchMedia:()=>({matches:false}),
 });
 assert.equal(deck.scrollLeft,780);
-function click(href){
+function click(href, detail = 0){
   let prevented=false;
-  listeners.click({target:{closest:()=>({getAttribute:()=>href,classList:{contains:()=>href==='#p0'}})},
+  listeners.click({detail, target:{closest:()=>({getAttribute:()=>href,classList:{contains:()=>href==='#p0'}})},
     preventDefault(){prevented=true;}});
   assert.equal(prevented,true);
 }
@@ -45,6 +45,10 @@ assert.equal(states.at(-1),'#p4');
 deck.clientWidth=320;
 win.resize();
 assert.equal(deck.scrollLeft,1280);
+focus = null;
+click('#p1', 1);
+click('#p0', 1);
+assert.equal(focus, null, 'pointer navigation must not focus a heading or the returning TOC link');
 console.log('Reader focus, replace-only history, and resize restoration verified.');
 
 {
@@ -53,11 +57,21 @@ console.log('Reader focus, replace-only history, and resize restoration verified
 
   function shell(initial = '') {
     const doc = {}, win = {};
-    let focus;
-    const panels = ['home', 'research', 'daily'].map(id => ({
+    let focus, frame;
+    const box = {hidden:false}, status = {hidden:true};
+    const fallback = {
+      href:'https://example.invalid/Daily-DOTs/edition.html',
+      textContent:'Open issue', dataset:{issueDate:'2026-12-25'},
+      closest:()=>box, hasAttribute:()=>!!fallback.dataset.latest,
+      getAttribute:()=>fallback.dataset.latest
+    };
+    const panels = ['home', 'research', 'daily', 'daily-archive'].map(id => ({
       id, events: {},
       focus: () => { focus = id + ':panel'; },
-      querySelector: q => q === "a[data-reader-src]" ? null : ({focus: () => { focus = id; }}),
+      querySelector: q => q === "a[data-reader-src]" ? (id === 'daily' ? fallback : null) :
+        ({focus: () => { focus = id; }}),
+      querySelectorAll: () => [],
+      prepend(el) { frame = el; },
       addEventListener(type, listener) { this.events[type] = listener; },
     }));
     let location = new URL('https://example.invalid/Daily-DOTs/' + initial);
@@ -65,16 +79,30 @@ console.log('Reader focus, replace-only history, and resize restoration verified
       document: {
         documentElement: {classList: {add() {}}},
         querySelectorAll: () => panels,
+        getElementById: () => status,
+        createElement: () => ({
+          dataset:{}, classList:{add(){}, remove(){}}, events:{},
+          addEventListener(type, fn){ this.events[type] = fn; },
+          contentWindow:{focus(){ focus = 'reader'; }},
+          contentDocument:{getElementById:()=>true, querySelector:()=>({focus(){ focus = 'reader:heading'; }})},
+          remove() {}
+        }),
         addEventListener(type, listener) { doc[type] = listener; },
       },
       get location() { return location; },
-      history: {pushState(_state, _title, url) { location = url; }},
+      setTimeout, clearTimeout,
+      history: {pushState(_state, _title, url) { location = url; },
+                replaceState(_state, _title, url) { location = url; }},
       addEventListener(type, listener) { win[type] = listener; },
       matchMedia: () => ({matches: true}), URL, URLSearchParams, performance: {now: () => 1},
     });
     return {
       current: () => panels.find(p => !p.hidden).id,
-      focused: () => focus,
+      focused: () => focus, box,
+      load(ok = true) {
+        if (!ok) frame.contentDocument = null;
+        frame.events.load();
+      },
       restore(hash, fromFrame = false) {
         if (fromFrame) focus = 'daily:iframe';
         location.hash = hash;
@@ -103,12 +131,33 @@ console.log('Reader focus, replace-only history, and resize restoration verified
   const touch = shell();
   touch.drag('home', 'touch', 50, 150);
   assert.equal(touch.current(), 'research');
+  assert.equal(touch.focused(), 'research:panel', 'touch does not highlight the Tracking heading');
   touch.drag('research', 'touch', 150, 50);
   assert.equal(touch.current(), 'home');
   assert.equal(touch.focused(), 'home:panel', 'touch return focuses the page, not the masthead');
   touch.drag('home', 'touch', 150, 50);
+  assert.equal(touch.current(), 'home', 'keep the readable page until the issue loads');
+  assert.ok(touch.box.hidden, 'fallback is not an intermediate page');
+  touch.load();
   assert.equal(touch.current(), 'daily');
+  assert.equal(touch.focused(), 'reader');
+  assert.ok(touch.box.hidden);
+  const failed = shell();
+  failed.link('daily', 1);
+  failed.load(false);
+  assert.equal(failed.current(), 'daily');
+  assert.equal(failed.box.hidden, false, 'retain both links if the issue fails to load');
+  const cancelled = shell();
+  cancelled.key('ArrowRight');
+  cancelled.restore('#home');
+  cancelled.load();
+  assert.equal(cancelled.current(), 'home', 'late reader cannot override browser Back');
+  const fromKeys = shell();
+  fromKeys.key('ArrowRight');
+  fromKeys.load();
+  assert.equal(fromKeys.focused(), 'reader:heading');
   const historyReturn = shell('#daily');
+  historyReturn.load();
   historyReturn.restore('#home', true);
   assert.equal(historyReturn.focused(), 'home:panel', 'history return transfers focus out of the hidden reader');
   const keyboard = shell();

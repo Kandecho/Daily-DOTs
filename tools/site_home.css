@@ -28,7 +28,14 @@
 .site-enhanced [data-panel] { background:var(--reading-directory); position:absolute; inset:0; overflow:auto; overscroll-behavior-x:contain; touch-action:pan-y; }
 #home { min-height:100dvh; background:var(--reading-paper); }
 #home .face-in { min-height:100dvh; }
-#home[tabindex="-1"]:focus { outline:none; }
+[data-panel][tabindex="-1"]:focus { outline:none; }
+#reader-status {
+  position:fixed; bottom:calc(5rem + env(safe-area-inset-bottom, 0px)); left:50%;
+  transform:translateX(-50%); padding:.4rem .8rem; background:var(--paper);
+  border:1px solid var(--rule-soft); border-radius:1rem; color:var(--ink-2);
+  font-size:14px; pointer-events:none;
+}
+#reader-status a { pointer-events:auto; color:var(--accent); }
 .cover-content { flex:1 0 auto; padding-block:clamp(1.5rem,6vh,3rem); }
 .cover-note { max-width:34ch; }
 .cover-note h2 { margin:0 0 .6rem; font:700 1.1rem/1.4 var(--serif); }
